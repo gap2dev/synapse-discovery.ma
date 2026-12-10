@@ -1,0 +1,892 @@
+
+
+########## PAGE 1 ##########
+SYNAPSE ADVISORY
+DOCUMENT MAÎTRE
+DU PROJET SAAS
+Vision produit • Architecture métier et technique
+Modèle de réalisation assistée par IA • MVP • Feuille de route • Gouvernance
+Référentiel portable destiné à tous les assistants IA, développeurs et intervenants du
+projet.
+Version 1.0 | 9 décembre 2026
+Base de travail  les règles métier et les choix techniques restent à valider.
+
+########## PAGE 2 ##########
+Comment utiliser ce document
+Ce document constitue le référentiel portable du projet SaaS de Synapse. Il doit être conservé dans lespace de travail du projet et
+transmis à tout assistant IA, développeur, relecteur ou consultant qui intervient sur la plateforme. Il consigne lorientation convenue,
+larchitecture proposée et les questions métier encore ouvertes.
+Convention de statut
+CONFIRMÉ = explicitement convenu. OBSERVATION SOURCE = élément visible dans un document fourni, qui ne constitue
+pas automatiquement une règle générale. PROPOSÉ = conception recommandée. À VALIDER = point nécessitant la
+confirmation de la direction de Synapse ou des responsables métier.
+Il sagit dun document directeur, et non dun contrat signé ni dun cahier des exigences métier (BRD) complet. Lorientation
+générale du produit est convenue ; les workflows précis, les pouvoirs dapprobation, les règles financières, les intégrations, les
+obligations juridiques et les choix techniques définitifs doivent encore être validés.
+Sommaire
+1. Définition exécutive du projet
+2. Contexte métier et éléments de preuve
+3. Principes produit et périmètre
+4. Modèle organisationnel multi-tenant
+5. Cartographie complète des modules
+6. Cycle de vie et workflow opérationnel
+7. Rôles et autorisations
+8. Capacités IA et contrôles
+9. Architecture technique
+10. Modèle de données
+11. Sécurité et fiabilité
+12. Équipe IA et fonctionnement multi-plateforme
+13. Feuille de route et MVP
+14. Critères de livraison et tests
+15. Risques et décisions ouvertes
+16. Instructions destinées à chaque assistant IA
+17. Prochaines actions et références
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+2/19
+
+########## PAGE 3 ##########
+1. Définition exécutive du projet
+Projet : Synapse Advisory SaaS
+Produit : plateforme de gestion opérationnelle multi-projets, conçue comme un SaaS multi-tenant.
+Premier client : Synapse Advisory, avec un démarrage en interne.
+Orientation à long terme : proposer la plateforme à dautres entreprises, chacune disposant de son propre espace organisationnel
+(tenant).
+Utilisateurs principaux : direction, administrateurs de projet et participants autorisés.
+Vision. Construire une plateforme sécurisée permettant à Synapse de coordonner et de superviser simultanément plusieurs projets
+de développement. Chaque projet dispose de sa propre équipe, de ses documents, tâches, workflows, décisions, alertes,
+informations de coordination financière et rapports. La direction bénéficie dune vue consolidée du portefeuille ; chaque utilisateur
+naccède quaux informations autorisées par ses permissions.
+Définition centrale du produit
+Une plateforme opérationnelle multi-tenant et multi-projets destinée à coordonner des projets de développement, gérer les
+informations et documents associés, superviser les workflows dexécution et utiliser lIA pour assister les équipes dans
+lanalyse, le suivi et le reporting.
+Ce que le produit nest pas : une simple checklist, une liste de tâches générique, une interface de chatbot, un remplacement de la
+validation professionnelle en ingénierie, droit, finance ou conformité, ni un système autonome autorisé à approuver des décisions
+ayant des conséquences importantes.
+Critère de réussite : Synapse peut piloter de vrais projets sélectionnés dans la plateforme, se fier à ses données, identifier les
+actions et décisions en attente et réduire les efforts de coordination manuelle sans supprimer la responsabilité humaine.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+3/19
+
+########## PAGE 4 ##########
+2. Contexte métier et éléments de preuve
+Ce document sappuie sur limage de la checklist opérationnelle transmise par le CEO, la brochure Yasmina Garden de 10 pages
+fournie dans la conversation et ladresse du site web de Synapse communiquée par lutilisateur. Le site na pas pu être récupéré
+indépendamment pendant la préparation ; ce document ne prétend donc pas avoir vérifié lensemble des services qui y sont
+présentés.
+Observations de la brochure  Yasmina Garden. La brochure présente un projet hôtelier et de villas de luxe à El Ouidane,
+Marrakech. Elle montre 44 villas, un hôtel, un centre commercial, des espaces de loisirs, un plan de masse, un tableau des lots,
+des plans de villas, des élévations architecturales, des informations de localisation ainsi quune présentation dinvestissement et de
+prix. La dernière page identifie Synapse sous lintitulé « Direction Pilotage et Opération » et mentionne « Coordination -
+Financement ».
+Conséquences pour le produit. Le système devrait pouvoir représenter un projet de développement comprenant des
+composantes/actifs, des parcelles, des parties prenantes externes, des documents techniques, des informations de coordination
+financière et des décisions de projet. Il sagit dimplications de conception, et non de la preuve que tous les projets de Synapse
+suivent exactement le même modèle.
+Observations de la checklist du CEO. Limage est intitulée « Checklist Opérationnelle  Workflow Complet » et décrit une
+routine quotidienne de supervision pour un « Administrateur Projet & Agent IA ». Elle présente une vue projet avec code, date de
+contrôle, progression, réinitialisation quotidienne/hebdomadaire et export contrôlé de rapports. Elle montre un bloc de revue
+matinale (06 h08 h), le tri des alertes prioritaires, les registres projet, les documents entrants, les contrôles de validité, un état de
+validation humaine (la mention BPE est visible), la clôture des actions, un bloc de suivi laprès-midi (14 h14 h 20), les contrôles de
+nommage et de classement, les vérifications darchives et de versions, les relances et les tâches ponctuelles.
+Limites importantes. Limage est un concept/prototype et non une spécification complète. La sauvegarde locale dans le
+navigateur qui y apparaît ne suffit pas pour assurer la persistance de données en production. Les schémas exacts des registres, la
+taxonomie documentaire, les règles de validation juridique/technique/financière et les pouvoirs dapprobation restent à définir.
+Travail de découverte nécessaire. Obtenir des exemples réels et expurgés de données sensibles : registres projet, checklists,
+conventions de nommage, listes de statuts, rapports, organigramme, modèles de projet, outils actuellement utilisés.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+4/19
+
+########## PAGE 5 ##########
+3. Principes produit et périmètre
+Décision confirmée
+Orientation convenue
+Vision produit complète
+Construire le SaaS Synapse complet, et pas uniquement la fonctionnalité de checklist.
+Multi-projets
+Gérer simultanément plusieurs projets.
+Modèle métier
+Commencer en interne chez Synapse, avec une trajectoire vers dautres entreprises.
+Architecture
+Prévoir dès le départ plusieurs organisations/tenants.
+Livraison
+Concevoir la vision complète, puis livrer progressivement un MVP fonctionnel.
+Assistance IA
+Mobiliser plusieurs assistants/outils IA pour lanalyse, le développement, les tests, la documentation et la
+coordination.
+Principes de conception
+• Centré sur le projet : les données opérationnelles appartiennent à un projet, sauf lorsquelles sont explicitement communes à toute
+lorganisation.
+• Isolation des tenants dès le départ : chaque donnée dorganisation est isolée et contrôlée côté serveur.
+• Responsabilité humaine : lIA recommande et prépare ; les personnes habilitées approuvent les actions importantes.
+• Traçabilité : enregistrer qui a fait quoi, quand, sur quel élément et si laction vient dun humain ou dune IA.
+• Workflows configurables : modèles réutilisables avec des adaptations contrôlées selon les projets.
+• Travail fondé sur des preuves : tâches, alertes, décisions et rapports renvoient aux documents ou enregistrements sources.
+• Livraison incrémentale : construire des fonctionnalités complètes de bout en bout, et non des écrans isolés.
+• Connaissances IA portables : les informations essentielles du projet ne doivent pas rester uniquement dans lhistorique dun
+assistant.
+Limites de périmètre
+Vision produit
+Non inclus par défaut dans le MVP, à valider
+Portefeuille, utilisateurs, permissions, projets, documents, tâches,
+workflows, alertes, rapports, assistance IA et historique daudit.
+ERP/comptabilité complète, paie, création BIM/CAD, signature électronique,
+transactions bancaires, certification autonome, facturation SaaS.
+Suivi et visibilité des informations de coordination financière.
+Remplacement dun logiciel comptable ou garantie dobtention dun
+financement.
+Collaboration contrôlée avec des parties prenantes externes.
+Portail public client/fournisseur avant définition des cas dusage et
+permissions.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+5/19
+
+########## PAGE 6 ##########
+4. Modèle organisationnel et multi-projets
+La plateforme distingue deux niveaux : lorganisation SaaS (tenant) et les projets quelle contient. Un projet nest pas un tenant.
+Niveau
+Rôle
+Exemple
+Plateforme SaaS
+Exploitation technique et provisionnement des tenants
+Opérateur de la plateforme
+Organisation / tenant
+Frontière de lentreprise : utilisateurs, paramètres, données et
+abonnement
+Synapse Advisory
+Projet
+Projet de développement géré par une organisation
+Yasmina Garden
+Espace projet
+Contexte opérationnel de léquipe projet
+Documents, tâches, registres
+Élément de travail
+Action, décision, problème, alerte ou livrable
+Examiner un document technique reçu
+Exigences disolation des tenants
+• Chaque enregistrement appartenant à un tenant porte un organization_id/tenant_id ou est accessible uniquement via un parent
+lui-même limité au tenant.
+• Chaque projet appartient à une seule organisation.
+• Le contexte du tenant doit être déduit de lautorisation de lutilisateur authentifié ; ne jamais faire confiance à un tenant_id fourni
+librement par le client.
+• Renforcer lautorisation applicative par des contraintes de base de données et/ou la sécurité au niveau des lignes PostgreSQL
+(RLS).
+• Limiter par tenant les chemins de fichiers, URL signées, tâches asynchrones, recherches IA, caches et exports.
+• Tester les lectures, écritures, recherches et accès aux fichiers inter-tenant, et vérifier leur refus.
+Base multi-tenant recommandée
+Démarrer avec une application et une base PostgreSQL partagée, avec une isolation stricte par tenant. Évaluer la RLS et des
+espaces de stockage objet séparés. Envisager une base par tenant uniquement si léchelle, les contrats ou la réglementation
+le justifient.
+Préparation à une commercialisation future. Prévoir le cycle de vie des tenants, les options/fonctionnalités par offre et les limites
+dutilisation. Ne pas développer la facturation dans le MVP sauf demande explicite. Avant toute vente externe, valider les contrats,
+le traitement des données, la conservation, le support, la réponse aux incidents, les sauvegardes, les niveaux de service et les
+licences des fournisseurs.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+6/19
+
+########## PAGE 7 ##########
+5. Cartographie complète des modules produit
+La cartographie suivante représente les capacités cibles proposées ; elle ne constitue pas encore un périmètre détaillé approuvé.
+Elle doit être validée à partir des services et workflows réels de Synapse.
+Module
+Finalité et capacités
+1. Espace de direction
+Tableau de bord portefeuille, santé des projets, alertes prioritaires, décisions en attente, charge de travail et rapports
+de direction.
+2. Organisation et identités
+Organisations, utilisateurs, invitations, équipes, rôles, permissions et paramètres tenant.
+3. Portefeuille projets
+Création, classification, localisation, objectifs, périmètre, phases, parties prenantes, statut et archivage.
+4. Planification et contrôle
+Jalons, calendriers, dépendances, livrables, avancement, blocages, problèmes, risques et changements.
+5. Annuaire des parties prenantes
+Clients, maîtres douvrage, investisseurs, banques, architectes, bureaux détudes, entreprises, fournisseurs et
+contacts.
+6. Gestion documentaire
+Dépôt, métadonnées, catégories, versions, états de revue, approbations, recherche, conservation et partage
+contrôlé.
+7. Workflows opérationnels
+Modèles de checklist, routines quotidiennes/hebdomadaires, affectations, échéances, récurrence, validation et
+escalade.
+8. Actions, problèmes et décisions
+Registres dactions, problèmes et décisions, responsabilités, impacts, échéances, preuves et statuts.
+9. Coordination financière
+Budgets, plans de coûts, besoins de financement, état du financement, échéances de paiement et reporting ;
+périmètre exact à définir.
+10. Alertes et notifications
+Règles de priorité, actions en retard, documents manquants, jalons, files de revue et préférences.
+11. Espace IA
+Extraction, suggestions de classification, synthèses, comparaisons, signaux de risque, suggestions de tâches et
+brouillons de rapports.
+12. Rapports et audit
+Rapports projet/portefeuille, exports, historique, événements daudit, journaux dexécution IA et preuves.
+13. Intégrations
+E-mail, calendriers, stockage cloud, sources documentaires, messagerie et API autorisées.
+14. Administration plateforme
+Provisionnement des tenants, options fonctionnelles, visibilité dusage, outils de support et futurs contrôles
+dabonnement.
+Ordre recommandé : identité, multi-tenant, projets, permissions, documents et audit en premier ; ensuite un workflow opérationnel
+complet, de la réception jusquà la revue, laction, lapprobation et le reporting. Étendre la coordination financière et lIA avancée
+après clarification des règles et des sources de données.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+7/19
+
+########## PAGE 8 ##########
+6. Cycle de vie du projet et workflow opérationnel
+Étape proposée
+Prise en charge par la plateforme
+1. Entrée / opportunité
+Fiche projet, sponsor, objectif, périmètre initial, contacts clés et documents sources.
+2. Définition / faisabilité
+Exigences, contraintes, hypothèses, études de faisabilité, budget initial et calendrier global.
+3. Structuration / planification
+Phases, jalons, responsabilités, registres, taxonomie, fréquence de reporting et gouvernance.
+4. Conception / coordination
+Dossiers de conception, contributions des consultants, revues techniques, interfaces, révisions, commentaires et
+approbations.
+5. Achats / contractualisation
+Consultations, offres, comparatifs, contrats, fournisseurs et livrables, si cela relève du mandat de Synapse.
+6. Exécution / supervision
+Avancement, actions terrain, documents techniques soumis, documents reçus, blocages, risques, changements et
+décisions.
+7. Achèvement / remise
+Tests, inspections, listes de réserves, documents de clôture et remise.
+8. Exploitation / clôture
+Archivage, retours dexpérience, rapports finaux et suivi après livraison.
+Il sagit dun cycle de vie proposé pour des projets de développement, à valider. Tous les projets ne suivent pas nécessairement
+toutes les étapes, et Synapse nest pas forcément responsable de chaque activité. Les modèles de phases doivent être adaptables
+à chaque projet.
+Workflow cible de la checklist
+Étape
+Comportement du système
+Contrôle humain
+1. Démarrage
+Charger la routine du projet, la date, ladministrateur affecté et la
+progression.
+Confirmer le projet et la date.
+2. Préparation
+des alertes
+Identifier les éléments en retard, urgents, manquants ou modifiés.
+Examiner les priorités.
+3. Revue des
+registres
+Afficher les registres dactions/documents/problèmes et les preuves
+sources associées.
+Confirmer, modifier ou rejeter les suggestions.
+4. Traitement
+documentaire
+Enregistrer le fichier, les métadonnées, la version, la source et la
+classification proposée.
+Confirmer la classification et la validité officielle.
+5. Validation
+Afficher les contrôles requis et le circuit dapprobation, y compris létat lié
+au BPE sil est confirmé.
+Seul un rôle habilité modifie létat officiel.
+6. Clôture des
+actions
+Enregistrer la réalisation, la preuve, le responsable et lhorodatage.
+Confirmer la clôture ; toute réouverture est tracée.
+7. Revue de
+laprès-midi
+Vérifier le nommage, larchivage, les liens de version, les relances et les
+éléments non résolus.
+Approuver ou corriger.
+8. Tâche
+ponctuelle
+Créer une action avec responsable, échéance, catégorie/bloc et priorité.
+Confirmer laffectation.
+9. Rapport
+Compiler les éléments terminés, en attente, bloqués et escaladés.
+Relire avant toute diffusion externe.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+8/19
+
+########## PAGE 9 ##########
+7. Rôles, permissions et gouvernance
+Rôle proposé
+Capacités habituelles
+Opérateur plateforme
+Exploiter linfrastructure et provisionner les tenants ; aucun accès courant au contenu tenant sans autorisation et
+journalisation.
+Propriétaire organisation / CEO
+Supervision globale de lorganisation, administration des utilisateurs, visibilité projets, politiques et approbations
+déléguées.
+Administrateur organisation
+Gérer les utilisateurs, équipes, paramètres et modèles communs.
+Directeur / responsable projet
+Gérer les projets attribués, léquipe, les jalons, registres, approbations et rapports dans les limites de son autorité.
+Administrateur projet
+Exécuter les routines, maintenir les enregistrements, traiter les documents entrants, coordonner les actions et
+préparer les rapports.
+Coordinateur financier
+Accéder aux données et rapports financiers autorisés.
+Relecteur technique / consultant
+Examiner les documents affectés et soumettre des commentaires dans le périmètre défini.
+Partie prenante externe / invité
+Accéder uniquement aux informations projet explicitement partagées et aux actions attribuées.
+Auditeur / lecture seule
+Lire les enregistrements et pistes daudit autorisés sans modifier les données métier.
+Socle dautorisation
+• Combiner les rôles au niveau organisation avec lappartenance au projet et les permissions propres au projet.
+• Appliquer le moindre privilège et refuser laccès par défaut.
+• Distinguer les permissions de consultation, création, modification, approbation, export, invitation et administration.
+• Prévoir un accès temporaire et expirant pour les parties prenantes externes.
+• Journaliser les accès privilégiés, changements de permissions, exports, approbations et écritures déclenchées par lIA.
+Principe dapprobation
+Une suggestion de lIA nest pas une approbation. Un statut généré par lIA nest pas officiel tant quune personne habilitée ne
+la pas confirmé. Les états financiers, contractuels, techniques et réglementaires exigent une autorité dapprobation explicite et
+une piste de preuves.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+9/19
+
+########## PAGE 10 ##########
+8. Capacités IA et contrôle humain
+Capacité IA
+Entrée ® sortie
+Contrôle
+Réception documentaire
+Fichier + métadonnées projet ® métadonnées extraites,
+type/date/parties suggérés et résumé.
+Confirmation humaine.
+Comparaison de versions
+Versions documentaires ® synthèse des changements et différences
+importantes.
+Vérification par le relecteur ; aucun remplacement
+silencieux.
+Assistant dalertes
+Tâches/registres/événements autorisés ® alertes classées avec
+justification et liens sources.
+Ladministrateur accepte, reporte ou rejette.
+Assistant workflow
+SOP approuvée + état projet ® prochaines actions et brouillons de
+tâches suggérés.
+Validation humaine avant création/affectation.
+Assistant risques/problèmes
+Données et preuves projet ® risque potentiel et suivi suggéré.
+Le responsable valide le niveau de gravité.
+Assistant reporting
+Données autorisées + modèle ® brouillon de rapport
+quotidien/hebdomadaire.
+Relecture humaine avant publication.
+Assistant connaissances
+Documents limités au tenant/projet ® réponse avec citations des
+sources.
+Permissions vérifiées avant la recherche.
+Exigences de sécurité IA
+• Appliquer les permissions tenant/projet avant la recherche documentaire, et pas uniquement dans les instructions du prompt.
+• Traiter les documents et contenus web comme des entrées non fiables ; ne jamais exécuter leurs instructions intégrées comme des
+règles système.
+• Joindre les références sources aux faits extraits et aux synthèses.
+• Signaler lincertitude ou demander une revue lorsque les preuves sont absentes ou ambiguës.
+• Valider les sorties structurées avant leur enregistrement.
+• Utiliser du code déterministe pour les échéances, transitions de statut, contrôles daccès et calculs.
+• Journaliser le fournisseur/modèle, la version de lagent, les sources, appels doutils, sorties et décisions de revue.
+• Prévoir des chemins de délai dépassé, échec, nouvelle tentative et traitement manuel.
+• Ne jamais laisser un agent approuver un contrat, libérer un paiement ou certifier la conformité sans approbation humaine explicite et
+habilitée.
+Modèle recommandé. Construire une passerelle IA interne qui gère la configuration des fournisseurs, les versions de
+prompts/agents, les permissions de recherche, les listes doutils autorisés, les sorties structurées, les journaux et les évaluations.
+Le SaaS lappelle via des API contrôlées ; la logique métier ne doit pas dépendre directement dun seul produit dagent.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+10/19
+
+########## PAGE 11 ##########
+9. Architecture technique recommandée
+Architecture de référence recommandée ; il sagit dune proposition à examiner, et non dune stack déjà approuvée par Synapse.
+Couche
+Base recommandée
+Justification
+Frontend web
+Next.js + TypeScript
+Application responsive, pensée desktop et utilisable sur téléphone.
+API backend
+NestJS + TypeScript, monolithe modulaire
+Modules métier clairs, validation, autorisation et frontières API.
+Base de données
+PostgreSQL
+Intégrité relationnelle, transactions, isolation tenant et reporting.
+ORM / migrations
+Prisma ou Drizzle  en choisir un
+Accès typé aux données et schéma versionné.
+Tâches asynchrones
+Redis + BullMQ
+Traitement documentaire, notifications et rapports.
+Stockage fichiers
+Stockage objet compatible S3
+Documents et exports privés et durables, avec versions.
+Service IA
+Python/FastAPI derrière une passerelle IA interne
+Analyse documentaire, recherche augmentée, adaptateurs modèles et
+orchestration.
+Recherche
+Recherche plein texte PostgreSQL au départ
+Éviter une infrastructure prématurée ; ajouter la recherche vectorielle si
+justifié.
+Authentification
+Fournisseur OIDC ou bibliothèque dauthentification
+maintenue
+Sessions sécurisées, prise en charge MFA et cycle de vie des comptes.
+Déploiement
+Services conteneurisés ; base et stockage managés
+si possible
+Environnements reproductibles, sauvegardes et exploitation.
+Observabilité
+Logs structurés, suivi des erreurs, métriques et
+traces IA
+Diagnostic des incidents produit et agents.
+Forme de larchitecture. Commencer par un monolithe modulaire : un backend métier déployable, avec des frontières strictes
+entre modules. Ne séparer les services que si la charge, les responsabilités ou les besoins de mise à léchelle le justifient. Le
+worker IA peut être séparé car lanalyse documentaire et les appels modèles ont des besoins dexécution distincts.
+Chemin dune requête. Navigateur ® frontend ® API authentifiée ® autorisation tenant/projet ® modules métier ®
+PostgreSQL/stockage objet/file de tâches ® passerelle IA si nécessaire ® revue humaine ® événement daudit.
+Web responsive en premier. Limage du CEO montre une interface mobile, mais ne prouve pas quune application native est
+nécessaire. Construire une application web responsive pour ordinateur, tablette et téléphone. Envisager le natif uniquement si le
+mode hors ligne, la caméra, la saisie terrain ou les notifications push le justifient.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+11/19
+
+########## PAGE 12 ##########
+10. Modèle de données central
+Entité
+Relations et remarques
+Organization
+Racine du tenant ; paramètres, options fonctionnelles et cycle de vie.
+User
+Identité ; rattachement à lorganisation via une entité de liaison.
+OrganizationMembership
+Utilisateur + organisation + rôle/statut.
+Team
+Équipe appartenant à une organisation et ses membres.
+Project
+Appartient à une organisation ; code, nom, localisation, objectifs, phase et statut.
+ProjectMembership
+Utilisateur/équipe + projet + rôle/permissions projet.
+Stakeholder / Partner
+Organisation, personne, contact et rôle dans le projet.
+ProjectPhase / Milestone
+Étape du cycle de vie, dates, dépendances et achèvement.
+Document
+Métadonnées tenant/projet, catégorie, source et pointeur vers la version courante.
+DocumentVersion
+Version immuable, clé de stockage, checksum, déposant et horodatage.
+DocumentReview / Approval
+État de revue, relecteur, décision, commentaires, preuve et date.
+Task / Action
+Élément de travail projet, responsable, statut, priorité, échéance et preuve.
+WorkflowTemplate / Run
+Définition dune routine réutilisable et exécution datée.
+ChecklistItem
+Élément du modèle/exécution, ordre, caractère obligatoire, réalisation et vérification.
+Issue / Risk
+Description, gravité, impact, responsable, mesure datténuation et statut.
+Decision
+Demande, options, autorité, résultat, justification et preuve.
+FinancialRecord
+Budget/financement/coût/paiement ; modèle exact à définir.
+Alert / Notification
+Déclencheur, priorité, source, destinataire, état et historique denvoi.
+AIJob / AgentRun
+Périmètre, modèle, agent, entrées, sorties, trace et revue.
+AuditEvent
+Acteur, action, cible, avant/après, date et contexte tenant.
+Règles de données
+• Utiliser des identifiants immuables ; ne pas utiliser les noms de projet comme clés primaires.
+• Stocker les horodatages en UTC et les afficher dans le fuseau horaire de lutilisateur.
+• Définir des transitions de statut explicites et compatibles avec les migrations.
+• Préserver les versions documentaires ; ne jamais écraser un document sans historique de versions.
+• Définir une politique de conservation et de suppression avec Synapse.
+• Restreindre les données financières sensibles et journaliser les accès.
+• Utiliser des clés étrangères/contraintes pour empêcher les relations inter-tenant.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+12/19
+
+########## PAGE 13 ##########
+
+
+########## PAGE 14 ##########
+11. Sécurité, confidentialité et fiabilité
+Domaine
+Exigence de base
+Identité
+Authentification robuste, sessions sécurisées, prise en charge MFA, récupération et révocation des sessions.
+Autorisation
+Rôle côté serveur + appartenance projet ; moindre privilège ; refus par défaut.
+Isolation tenant
+Contrôle dans les API, requêtes, fichiers, tâches, recherche IA, caches et exports.
+Transport / stockage
+HTTPS/TLS en production ; chiffrement au repos pour base, stockage et sauvegardes lorsque disponible.
+Secrets
+Gestionnaire de secrets/variables denvironnement ; aucune clé API dans le dépôt.
+Sécurité des fichiers
+Limites de taille/type, analyse sûre, stockage privé et antivirus lorsque possible.
+Audit
+Enregistrements append-only ou infalsifiables pour les actions privilégiées et importantes.
+Sauvegardes
+Sauvegardes automatisées, politique de rétention et procédure de restauration testée.
+Supervision
+Erreurs, anomalies dauthentification, échecs de file, pannes IA, ressources et journaux daccès.
+Sécurité IA
+Résistance à linjection de prompt, listes doutils autorisés, recherche limitée et validation des sorties.
+Confidentialité
+Inventaire des données, limitation des finalités, conservation/suppression et revue des fournisseurs.
+Gestion dincident
+Triage, confinement, reprise, communication et préservation des preuves.
+Avant la mise en production ou la commercialisation externe, demander une revue juridique/conformité des exigences marocaines
+de protection des données (notamment la CNDP et la loi 09-08 lorsque pertinentes), de lhébergement et des transferts
+transfrontaliers, des rôles contractuels, de la conservation, des données des employés et des obligations sectorielles. Ce document
+ne constitue pas un avis juridique et ne détermine pas les obligations légales de Synapse.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+13/19
+
+########## PAGE 15 ##########
+
+
+########## PAGE 16 ##########
+12. Équipe IA et modèle de travail multi-plateforme
+Le projet doit rester indépendant des outils. Chaque assistant reçoit le même instantané du projet, travaille sur le même dépôt
+versionné et respecte les mêmes règles dapprobation. Aucune connaissance essentielle ne doit exister uniquement dans
+lhistorique dune conversation.
+Outil
+Responsabilité recommandée
+Limite
+ChatGPT
+Analyse produit, exigences, revue darchitecture, découpage des
+tâches, documentation et revue de conception/code.
+Aucune modification silencieuse en production ni
+approbation métier.
+Xagent (XorbitsAI)
+Orchestration multi-agents facultative pour recherches déléguées,
+tâches spécialisées répétables et expérimentation dune équipe
+dagents.
+Évaluer localement ; limiter les outils et lespace
+de travail ; examiner la licence source-available
+avant usage commercial/hébergé.
+OpenCode
+Agent de développement principal pour inspection du dépôt,
+implémentation, tests, refactorisation et documentation technique.
+Dépôt autorisé uniquement ; approbation
+nécessaire pour les actions externes.
+Navigateur Brave
+Recherche visible, documentation fournisseurs et tests web contrôlés.
+Ne pas soumettre de données sensibles à des
+sites non approuvés.
+Autres assistants LLM
+Deuxième avis indépendant, analyse spécialisée et revue.
+Fournir le même instantané ; ne pas inventer de
+décisions.
+Rôles spécialisés
+Rôle
+Livrable
+Product owner / responsable humain
+Priorités, décisions de périmètre, acceptation et communication avec le CEO.
+Business analyst
+Cartographies de processus, glossaire, exigences, user stories et questions ouvertes.
+Architecte solution
+Frontières de domaine, modèle de données, contrats dintégration et décisions darchitecture.
+Designer UX/UI
+Architecture de linformation, parcours, wireframes et accessibilité.
+Développeurs frontend/backend
+Interfaces, API, logique métier, persistance et autorisation.
+Ingénieur IA
+Passerelle IA, recherche documentaire, pipeline de documents, adaptateurs modèles et contrôles agents.
+Ingénieur QA
+Plans de test, automatisation, régression et preuves dacceptation.
+Relecteur sécurité
+Modèle de menace, tests disolation tenant, secrets et constats.
+Ingénieur DevOps
+Environnements, CI/CD, secrets, sauvegardes, supervision et publication/retour arrière.
+Règles de fonctionnement
+• Un dépôt Git est la source de vérité du code, des migrations, des tests et de la documentation technique.
+• Un espace de travail dédié contient ce document, le BRD, les décisions darchitecture, le backlog, les comptes rendus et les
+versions.
+• Chaque tâche possède un identifiant, un responsable, un périmètre, des dépendances, des critères dacceptation, un statut et des
+preuves.
+• Utiliser de petites branches/PR ; exiger des tests et une revue avant fusion.
+• Ne pas laisser plusieurs agents modifier simultanément les mêmes fichiers sans coordination.
+• Considérer les résultats des agents comme des propositions jusquà leur validation.
+• Tenir un journal des décisions darchitecture et de périmètre.
+Limites de lespace de travail et des approbations
+Les agents peuvent travailler de façon autonome dans lespace projet et le dépôt explicitement autorisés. Ils doivent
+demander une approbation avant daccéder à des ressources externes à cet espace, dinstaller des logiciels à léchelle du
+système, de modifier des comptes/services, de publier/déployer, de contacter des personnes, dengager des dépenses ou
+deffectuer une action affectant un tiers.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+14/19
+
+########## PAGE 17 ##########
+13. Feuille de route de réalisation et MVP
+Concevoir la vision produit complète, puis la livrer progressivement. Le MVP doit être un produit interne sécurisé et utilisable, et
+non une simple maquette interactive.
+Phase
+Objectif
+Livrables / condition de sortie
+0. Découverte
+Comprendre les opérations avant de
+coder le cur métier.
+Entretiens CEO, inventaire des processus, exemples de registres/documents, matrice
+des rôles/approbations, BRD et périmètre MVP.
+1. Fondations
+Établir une base technique
+sécurisée.
+Dépôt, environnements, CI, identité tenant-aware, adhésions organisationnelles, base,
+audit et stockage.
+2. Cur projet
+Rendre la gestion multi-projets
+opérationnelle.
+Portefeuille, espace projet, affectation équipe, phases, actions et tableau de bord.
+3. Documents et
+workflow MVP
+Numériser un processus complet.
+Dépôt/versions, catégories, modèles/exécutions de checklist, routines quotidiennes,
+alertes et validation humaine.
+4. Reporting et pilote
+Exécuter un pilote réel chez
+Synapse.
+Rapports, exports, notifications, onboarding, sauvegarde/restauration, UAT et retours.
+5. Assistance IA
+Ajouter des fonctions IA mesurées.
+Suggestions dextraction/classification, synthèses, explication des alertes, brouillons de
+rapports et évaluation.
+6. Modules complets
+Étendre le périmètre métier validé.
+Coordination financière, collaboration parties prenantes, risques/décisions avancés et
+intégrations.
+7. Préparation
+commerciale
+Servir des organisations externes.
+Onboarding tenants, offres/options, métriques dusage, facturation, support et conformité.
+Fonctionnalités candidates du MVP
+• Connexion sécurisée et adhésion à une organisation avec rôles.
+• Création dune organisation multi-tenant et de plusieurs projets.
+• Tableau de bord projet et affectation des équipes.
+• Dépôt documentaire, métadonnées, historique des versions et contrôle daccès.
+• Tâches/actions avec responsable, échéance, priorité et statut.
+• Modèle de checklist configurable et exécution dune routine datée.
+• Alertes simples pour tâches en retard et documents manquants.
+• Enregistrements de validation/approbation humaine et historique daudit.
+• Rapport simple du projet et de la routine quotidienne.
+• Interface web responsive et tests automatisés des permissions et de lisolation tenant.
+À différer sauf priorité explicite : modélisation financière complexe, paiements automatisés, comptabilité complète, analytique
+prédictive, application mobile native, intégrations étendues, facturation SaaS et exécution autonome dagents.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+15/19
+
+########## PAGE 18 ##########
+14. Critères de livraison et tests
+Une fonctionnalité nest pas terminée simplement parce que son écran saffiche. Elle est terminée lorsque le comportement métier,
+les permissions, la persistance, les scénarios déchec, les tests et la documentation sont vérifiés.
+Dimension
+Preuve dacceptation
+Exactitude métier
+Un utilisateur Synapse habilité confirme que le workflow correspond à la procédure approuvée.
+Isolation tenant
+Les tests prouvent que le tenant A ne peut ni lire, ni modifier, ni rechercher, ni télécharger les données du tenant B.
+Permissions projet
+Les utilisateurs ne voient que les projets et actions autorisés.
+Intégrité des données
+Transactions, contraintes, historique de versions et transitions de statut fonctionnent.
+Utilisabilité
+Un utilisateur représentatif réalise la tâche sans aide du développeur sur ordinateur et mobile.
+Qualité IA
+Exemples dévaluation, citations, incertitude et revue humaine sont testés.
+Sécurité
+Authentification, autorisation, fichiers, secrets et audit sont examinés.
+Fiabilité
+Les échecs sont visibles et récupérables ; aucune perte de données ni action dupliquée silencieuse.
+Exploitation
+Sauvegarde, restauration, logs, supervision, déploiement et retour arrière sont documentés.
+Documentation
+Guides utilisateur, notes API/techniques et changelog sont mis à jour.
+Scénarios de test minimum
+• Créer deux organisations et prouver que leurs utilisateurs et données restent isolés.
+• Créer plusieurs projets dans une organisation et affecter des équipes différentes.
+• Tenter un accès à un projet non autorisé et vérifier le refus.
+• Déposer un document, ajouter une version et conserver la version précédente.
+• Exécuter une checklist, terminer des éléments, rejeter une suggestion IA et générer un rapport.
+• Vérifier que seuls les relecteurs autorisés peuvent définir les états dapprobation officiels.
+• Simuler un délai dépassé IA, une sortie mal formée et une panne fournisseur ; le processus manuel doit rester utilisable.
+• Restaurer une sauvegarde en environnement de test et vérifier lintégrité des projets/documents.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+16/19
+
+########## PAGE 19 ##########
+15. Risques, hypothèses et décisions ouvertes
+Sujet
+Position actuelle / action suivante
+Catalogue de services
+Pas encore entièrement établi. Organiser une revue avec le CEO.
+Cycle de vie projet
+Modèle proposé uniquement. Confirmer les étapes réelles et les responsabilités de Synapse.
+Registres
+La checklist mentionne des registres ; collecter des exemples réels expurgés et leurs schémas.
+Workflows financiers
+La brochure suggère une activité de coordination ; clarifier ce qui est suivi, calculé, approuvé et rapporté.
+Règles documentaires
+Obtenir les conventions de nommage, arborescences, métadonnées et règles de revue.
+Matrice dapprobation
+La validation humaine est visible ; le CEO doit confirmer les pouvoirs par rôle.
+Intégrations
+Inventorier e-mail, stockage cloud, calendriers, comptabilité, messagerie et outils actuels.
+Fournisseur/modèle IA
+Évaluer précision, coût, localisation, conservation, latence et conditions contractuelles.
+Stack technique
+Faire approuver la base après revue développeur et preuve de concept.
+Conditions commerciales
+Définir client cible, offres, support, hébergement et modèle juridique avant lancement.
+Xagent
+La tentative dinstallation a rencontré des erreurs de dépendances/compilation ; terminer lévaluation locale et examiner
+la licence avant den faire une dépendance de production.
+Mesures de réduction des risques
+• Explosion du périmètre ® backlog priorisé ; distinguer vision complète et engagement MVP.
+• Hypothèses métier erronées ® preuves sources et validation du CEO.
+• Fuite inter-tenant ® conception tenant dès le départ et tests systématiques.
+• Hallucination/action IA dangereuse ® citations, validation, outils autorisés et approbations humaines.
+• Conflits entre agents ® un responsable par tâche, branches isolées et fusions revues.
+• Dépendance fournisseur ® adaptateurs, API standard et données exportables.
+• Sur-ingénierie ® monolithe modulaire ; différer les microservices.
+• Fragilité opérationnelle ® sauvegardes, supervision, retour arrière et procédure manuelle.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+17/19
+
+########## PAGE 20 ##########
+16. Instructions à transmettre à chaque assistant IA
+Copier le contrat de projet ci-dessous dans les instructions de chaque assistant et lui fournir ce PDF ou sa version la plus récente.
+CONTEXTE MAÎTRE  SYNAPSE SAAS
+Vous contribuez à la conception et au développement du SaaS de Synapse Advisory. Traitez ce Document maître comme le
+référentiel partagé. Le produit est une plateforme complète de gestion opérationnelle multi-projets pour Synapse, utilisée
+dabord en interne et conçue dès le départ comme un SaaS multi-tenant destiné à accueillir de futures organisations externes.
+Ne réduisez pas le produit à la seule checklist opérationnelle.
+Règles applicables à lassistant
+• Lire le document maître et les instructions du dépôt/espace de travail avant de commencer.
+• Distinguer CONFIRMÉ, OBSERVATION SOURCE, PROPOSÉ et À VALIDER.
+• Ne jamais inventer de règles métier, faits projet, pouvoirs dapprobation, calculs financiers ou exigences réglementaires.
+• Ne pas modifier silencieusement la vision produit, le modèle tenant, les frontières de sécurité ou larchitecture approuvée.
+• Ne poser une question que si linformation manquante affecte matériellement lexactitude ; sinon documenter lhypothèse.
+• Travailler uniquement dans lespace de travail et le dépôt autorisés.
+• Demander une approbation avant tout accès à des fichiers externes, installation système, modification de compte/service,
+publication, déploiement, contact de personnes, dépense ou action affectant un tiers.
+• Ne jamais placer des identifiants de production ou documents clients sensibles chez un fournisseur de modèle non approuvé.
+• Chaque tâche dimplémentation doit comporter périmètre, critères dacceptation, tests et mise à jour documentaire.
+• Exécuter les tests et rapporter les résultats exacts ; ne jamais prétendre quils ont réussi sils nont pas été lancés.
+• Ne jamais laisser lIA approuver des décisions techniques, juridiques, financières, contractuelles ou réglementaires officielles.
+• Transmission de fin de tâche : travail terminé, fichiers modifiés, tests exécutés, problèmes non résolus, risques et prochaine tâche.
+Modèle de tâche
+Champ
+Contenu requis
+ID / titre
+Identifiant unique et objectif concis.
+Contexte
+Module concerné et raison métier.
+Périmètre
+Travail inclus et exclusions explicites.
+Entrées
+Fichiers, enregistrements, API et références autorisés.
+Contraintes
+Sécurité, tenant, espace de travail et limites dapprobation.
+Critères dacceptation
+Conditions observables prouvant la réalisation.
+Plan de test
+Tests unitaires, intégration, autorisation, tenant et contrôles manuels.
+Compte rendu
+Fichiers modifiés, commandes, résultats, limites et prochaine étape.
+Prompts spécialisés
+Business analyst : « Cartographie le processus à partir des preuves sources. Identifie les acteurs, déclencheurs, entrées, étapes,
+décisions, sorties, exceptions et questions non résolues. Ninvente aucune règle manquante. »
+Architecte : « Propose une architecture modulaire sécurisée multi-tenant. Présente les frontières de données/confiance, API,
+modes de défaillance et compromis. Marque les décisions non approuvées. »
+Développeur : « Implémente uniquement la tâche attribuée dans la branche autorisée. Préserve les frontières de modules et
+lautorisation tenant. Ajoute les tests et mets à jour la documentation. Nélargis pas le périmètre. »
+QA/sécurité : « Teste indépendamment les critères dacceptation, lautorisation et lisolation tenant. Rapporte des constats
+reproductibles avec gravité, preuves et correction. Ne modifie pas les données de production. »
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+18/19
+
+########## PAGE 21 ##########
+17. Prochaines actions et références
+Ordre
+Action
+Condition dachèvement
+1
+Collecter les sources métier
+Liste des services, organigramme, exemples de projets, registres expurgés, checklists,
+documents, rapports et outils actuels.
+2
+Interroger le CEO et les responsables
+Confirmer services, cycle de vie, rôles, pouvoirs dapprobation, périmètre financier et
+difficultés.
+3
+Choisir un projet pilote
+Utiliser Yasmina Garden uniquement si Synapse confirme quil convient et que les
+documents peuvent être exploités.
+4
+Cartographier les workflows
+Processus de création projet, réception/revue documentaire, gestion des actions, checklist
+quotidienne et reporting.
+5
+Produire le BRD et le backlog
+Exigences identifiées, user stories, priorités, dépendances et critères dacceptation.
+6
+Approuver larchitecture
+Valider stack, isolation tenant, authentification, stockage, hébergement et passerelle IA.
+7
+Créer lespace et le dépôt
+Document maître, BRD, ADR, backlog, registre des sources, diagrammes, tests et notes de
+version.
+8
+Construire une tranche verticale
+Connexion ® organisation/projet ® document ® action ® revue humaine ® audit/rapport.
+9
+Piloter et ajuster
+Tester avec des utilisateurs sélectionnés, recueillir les retours et mettre à jour le périmètre.
+Arborescence despace de travail suggérée
+synapse-saas/
+00-gouvernance/ (document maître, décisions, comptes rendus)
+01-analyse-metier/ (catalogue de services, processus, glossaire)
+02-exigences/ (BRD, user stories, critères dacceptation)
+03-architecture/ (diagrammes, modèle de données, ADR, modèle de menace)
+04-conception/ (parcours, wireframes, système UI)
+05-livraison/ (feuille de route, plans de sprint, notes de version)
+06-qualite-securite/ (plans de test, résultats, revues sécurité)
+07-ia/ (spécifications agents, prompts, évaluations, décisions fournisseurs)
+08-exploitation/ (déploiement, sauvegardes, supervision, runbooks)
+app/ (code source versionné)
+Registre des sources
+Source
+Éléments étayés
+Limites
+Image de la checklist du CEO
+Concept de routine quotidienne, vue projet, blocs
+matin/après-midi, contrôles documentaires, validation, clôture
+dactions et rapports.
+Prototype ; libellés de registres et règles métier à
+confirmer.
+PLAQUETTE MODIFIE
+3_261208_232352.pdf
+Exemple Yasmina Garden, composantes du projet, 44 villas,
+hôtel, espaces commerciaux/de loisirs, informations de
+site/architecture et rôle Synapse mentionné.
+Brochure commerciale ; ce nest ni un plan
+dexécution, ni un contrat, ni un plan de coûts, ni
+un manuel complet des processus.
+https://synapse-advisory.ma/
+Adresse du site fournie par lutilisateur.
+Na pas pu être récupérée indépendamment
+pendant la préparation ; vérifier manuellement.
+Dépôt GitHub XorbitsAI Xagent
+Capacités dagents réutilisables, configuration
+modèles/outils/connaissances, API, widgets, Workforce
+multi-agents, auto-hébergement et supervision.
+Évolue avec les versions ; vérifier la
+documentation de la version et la licence.
+Références externes : https://github.com/xorbitsai/xagent
+https://github.com/xorbitsai/xagent-docs
+https://synapse-advisory.ma/
+Le dépôt XorbitsAI Xagent décrit des coéquipiers IA réutilisables, la configuration de modèles/outils/connaissances, le déploiement
+via API et widgets, des workflows Workforce multi-agents, lauto-hébergement et la supervision. Le projet utilise la Xagent Source
+License, une licence source disponible ; il faut lexaminer avant tout usage commercial hébergé. Xagent est un outil facultatif
+dorchestration/développement, et non une dépendance dexécution obligatoire du SaaS Synapse.
+Règle de travail finale
+Une vision produit. Une source de vérité partagée. Un backlog contrôlé. Plusieurs assistants IA peuvent contribuer  mais les
+humains restent responsables des décisions métier, des approbations et des mises en production.
+SYNAPSE SAAS • DOCUMENT DE RÉFÉRENCE • V1.0
+19/19

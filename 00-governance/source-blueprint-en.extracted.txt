@@ -1,0 +1,847 @@
+
+
+########## PAGE 1 ##########
+SYNAPSE ADVISORY
+SAAS MASTER
+PROJECT BLUEPRINT
+Product vision • Business architecture • Technical architecture
+AI-assisted delivery model • MVP • Roadmap • Governance
+Portable project reference for every AI assistant, developer and reviewer working
+on the platform.
+
+########## PAGE 2 ##########
+Version 1.0 | 09 December 2026
+Working baseline  business rules and technical choices require validation.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+2/21
+
+########## PAGE 3 ##########
+How to use this document
+This is the portable source of truth for the Synapse SaaS project. Keep it in the project workspace and provide it to any AI
+assistant, developer, reviewer or consultant who joins the work. It records agreed direction, proposed architecture and
+unresolved business questions.
+Status convention
+CONFIRMED = explicitly agreed. SOURCE OBSERVATION = visible in supplied material, not automatically a universal
+rule. PROPOSED = recommended design. TO VALIDATE = requires confirmation from Synapse leadership or process
+owners.
+This is a master blueprint, not a signed contract or a complete Business Requirements Document (BRD). The high-level
+product direction is agreed; exact workflows, approval authority, financial rules, integrations, legal obligations and final
+technology choices still require validation.
+Contents
+1. Executive definition
+2. Business context and evidence
+3. Product principles and scope
+4. Multi-tenant organization model
+5. Complete product module map
+6. Project lifecycle and operational workflow
+7. Roles and permissions
+8. AI capabilities and controls
+9. Technical architecture
+10. Data model
+11. Security and reliability
+12. AI development team / multi-platform model
+13. Delivery roadmap and MVP
+14. Definition of done and testing
+15. Risks and open decisions
+16. Instructions for every AI assistant
+17. Immediate next actions and references
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+3/21
+
+########## PAGE 4 ##########
+1. Executive project definition
+Project: Synapse Advisory SaaS
+Product: Multi-project operational management platform, designed as a multi-tenant SaaS.
+Initial customer: Synapse Advisory, internal-first.
+Long-term direction: Offer the platform to other companies as separate organizations/tenants.
+Primary users: Leadership, project administrators and authorized project participants.
+Vision. Build one secure platform through which Synapse coordinates and supervises several development projects
+simultaneously. Each project has its own team, documents, tasks, workflows, decisions, alerts, financial-coordination records
+and reports. Leadership sees a consolidated portfolio view; each user sees only what their permissions allow.
+Core product statement
+A multi-tenant, multi-project operating platform for coordinating development projects, managing project information and
+documents, supervising execution workflows, and using AI to assist people with analysis, follow-up and reporting.
+What it is not: merely a checklist; a generic to-do list; a chatbot wrapper; a replacement for professional engineering, legal,
+financial or regulatory sign-off; or an autonomous system allowed to approve consequential decisions.
+Success means: Synapse can run selected real projects through the platform, trust its records, see outstanding actions and
+decisions, and reduce manual coordination effort without losing human accountability.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+4/21
+
+########## PAGE 5 ##########
+
+
+########## PAGE 6 ##########
+2. Business context and source evidence
+The blueprint uses the CEOs operational checklist image, the 10-page Yasmina Garden brochure supplied in the
+conversation, and the Synapse website URL supplied by the user. The website could not be independently retrieved by the
+web research tool during preparation; this document therefore does not claim to have verified every service on it.
+Brochure observations  Yasmina Garden. The brochure presents a hotel and luxury-villa project in El Ouidane,
+Marrakech. It depicts 44 villas, a hotel, a commercial centre, leisure facilities, a site plan, plot schedule, villa plans, architectural
+elevations, location information and an investment/price presentation. Its final page identifies Synapse under Direction
+Pilotage et Opération and states Coordination - Financement.
+Product implications. The system should be able to represent a development with components/assets, parcels, external
+stakeholders, technical documents, financing-coordination information and project decisions. These are design implications,
+not proof that every Synapse project follows the same structure.
+CEO checklist observations. The image is titled Checklist Opérationnelle  Workflow Complet and describes an
+Administrateur Projet & Agent IA daily routine and supervision process. It depicts a project overview with project code, control
+date, progress, daily/weekly reset and controlled report export. It shows a morning review block (06:0008:00), priority alerts,
+project registers, incoming documents, validity checks, a human validation state (BPE is visible), closure of actions, an
+afternoon follow-up block (14:0014:20), naming/classification checks, archive/version checks, reminders and ad hoc tasks.
+Important limitations. The image is a concept/prototype, not a complete specification. The local-browser autosave shown in it
+is not sufficient for production data persistence. Exact register schemas, document taxonomy, legal/technical validation rules,
+financial workflows and approval authority remain unknown.
+Discovery requirement. Obtain redacted real examples: project registers, checklists, document naming conventions, status
+lists, reports, organization chart, project templates and current tools.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+5/21
+
+########## PAGE 7 ##########
+3. Product principles and scope
+Confirmed decision
+Agreed direction
+Complete product vision
+Build the full Synapse SaaS, not only the checklist feature.
+Multi-project
+Manage several projects simultaneously in one platform.
+Business model
+Start internally for Synapse, with a future path to external companies.
+Architecture
+Design for multiple organizations/tenants from the beginning.
+Delivery
+Design the complete vision, then release progressively through a functional MVP.
+AI assistance
+Use multiple AI assistants/tools for analysis, implementation, testing, documentation and coordination.
+Design principles
+• Project-centric: operational records belong to a project unless explicitly company-wide.
+• Tenant isolation first: every tenant-owned record is scoped and enforced server-side.
+• Human accountability: AI recommends and prepares; authorized people approve consequential actions.
+• Traceability: record who did what, when, on which record, and whether human- or AI-initiated.
+• Configurable workflows: reusable templates with controlled project-specific variations.
+• Evidence-linked work: tasks, alerts, decisions and reports link to source records or documents.
+• Incremental delivery: working end-to-end capabilities, not disconnected screens.
+• Portable AI operations: project knowledge must not live only in one assistants chat history.
+Scope boundaries
+Product vision
+Not assumed for MVP without validation
+Portfolio, users, permissions, projects, documents, tasks, workflows,
+alerts, reporting, AI assistance and audit history.
+Full ERP/accounting, payroll, BIM/CAD authoring, e-signature, banking
+transactions, autonomous certification, billing.
+Financial coordination records and visibility.
+Replacing accounting software or guaranteeing financing approvals.
+Controlled external stakeholder collaboration.
+Public client/vendor portal until use cases and permissions are defined.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+6/21
+
+########## PAGE 8 ##########
+4. Organization and multi-project model
+The platform has two distinct scopes: the SaaS organization (tenant) and the projects inside that organization. A project is not
+a tenant.
+Level
+Purpose
+Example
+SaaS platform
+Platform operations and tenant provisioning
+Platform operator
+Organization / tenant
+Company boundary for users, settings, data and subscription
+Synapse Advisory
+Project
+Development/engagement managed by an organization
+Yasmina Garden
+Project workspace
+Operational context for project team
+Documents, tasks, registers
+Work item
+Action, decision, issue, alert or deliverable
+Review a received technical document
+Tenant isolation requirements
+• Every tenant-owned row carries organization_id/tenant_id or is reachable only through a tenant-scoped parent.
+• Every project belongs to exactly one organization.
+• Derive tenant context from authenticated authorization, never trust a client-supplied tenant ID.
+• Reinforce application authorization with database constraints and/or PostgreSQL row-level security.
+• Scope file paths, signed URLs, background jobs, AI retrieval, caches, search and exports by tenant.
+• Test cross-tenant reads, writes, search and file access and confirm denial.
+Recommended tenancy baseline
+Start with one application and shared PostgreSQL database using strict tenant scoping. Evaluate row-level security and
+separate object-storage namespaces. Consider database-per-tenant only if scale, contracts or regulation justify its added
+complexity.
+Future commercial readiness. Prepare tenant lifecycle, plan/feature flags and usage metering boundaries. Do not build
+billing into the MVP unless requested. Before external sales, validate contracts, data processing, retention, support, incident
+response, backups, service levels and vendor licensing.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+7/21
+
+########## PAGE 9 ##########
+5. Complete product module map
+This is the proposed target capability map, not an approved detailed scope. Validate it against Synapses real services and
+workflows.
+Module
+Purpose / capabilities
+1. Executive workspace
+Portfolio dashboard, project health, priority alerts, decisions awaiting approval, workload and management
+reports.
+2. Organization & identity
+Organizations, users, invitations, teams, roles, permissions and tenant settings.
+3. Project portfolio
+Project creation, classification, location, objectives, scope, phases, stakeholders, status and archive.
+4. Planning & project controls
+Milestones, schedules, dependencies, deliverables, progress, blockers, issues, risks and change tracking.
+5. Stakeholder directory
+Clients, project owners, investors, banks, architects, engineering offices, contractors, suppliers and contacts.
+6. Document management
+Upload, metadata, categories, versioning, review states, approval records, search, retention and controlled
+sharing.
+7. Operational workflows
+Checklist templates, daily/weekly routines, task assignment, due dates, recurrence, validation and escalation.
+8. Actions, issues & decisions
+Action/issue/decision registers, responsibility, impact, due dates, evidence and status.
+9. Financial coordination
+Budgets, cost plans, funding requirements, financing status, payment milestones and reporting; exact scope
+pending.
+10. Alerts & notifications
+Priority rules, overdue actions, missing documents, milestones, review queues and preferences.
+11. AI workspace
+Extraction, classification suggestions, summaries, comparisons, risk flags, task suggestions and report drafts.
+12. Reporting & audit
+Project/portfolio reports, exports, history, audit events, AI run logs and evidence trails.
+13. Integrations
+Email, calendars, cloud storage, document sources, messaging and approved APIs.
+14. Platform administration
+Tenant provisioning, feature flags, usage visibility, support tools and future subscription controls.
+Sequence: identity, tenancy, projects, permissions, documents and audit first; then one complete operational workflow from
+intake through review, action, approval and reporting. Expand financial coordination and advanced AI only after rules and data
+sources are understood.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+8/21
+
+########## PAGE 10 ##########
+6. Project lifecycle and operational workflow
+Proposed stage
+Platform support
+1. Intake / opportunity
+Project record, sponsor, objective, initial scope, key contacts and source documents.
+2. Definition / feasibility
+Requirements, constraints, assumptions, feasibility studies, initial budget and high-level schedule.
+3. Structuring / planning
+Phases, milestones, responsibilities, registers, taxonomy, reporting cadence and governance.
+4. Design / coordination
+Design packages, consultant inputs, technical reviews, interfaces, revisions, comments and approvals.
+5. Procurement / contracting
+Consultations, bids, comparisons, contracts, vendors and deliverables if within Synapses remit.
+6. Execution / supervision
+Progress, site actions, technical submittals, incoming documents, blockers, risks, changes and decisions.
+7. Completion / handover
+Tests, inspections, punch lists/reservations, closeout documents and handover.
+8. Operations / closeout
+Archive, lessons learned, final reports and post-delivery follow-up.
+This is a proposed development-project lifecycle to validate. Not every project follows every stage, and Synapse may not be
+responsible for every activity. Allow project-specific phase templates and optional stages.
+Checklist workflow target
+Step
+System behavior
+Human control
+1. Start
+Load project-specific routine, date, assigned administrator and
+progress.
+Confirm project/date.
+2. Prepare alerts
+Identify overdue, urgent, missing or changed items.
+Review priorities.
+3. Review
+registers
+Show linked action/document/issue registers and source evidence.
+Confirm, edit or reject suggestions.
+4. Process
+documents
+Capture file, metadata, version, source and suggested classification.
+Confirm classification and formal validity.
+5. Validate
+Show required checks and approval route, including BPE-related
+state if confirmed.
+Only authorized role changes official state.
+6. Close actions
+Record completion, evidence, owner and timestamp.
+Confirm closure; reopening is logged.
+7. Afternoon
+review
+Check naming, archive, version links, reminders and unresolved
+items.
+Approve or correct.
+8. Ad hoc task
+Create action with owner, due date, category/block and priority.
+Confirm assignment.
+9. Report
+Compile completed, pending, blocked and escalated items.
+Review before external distribution.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+9/21
+
+########## PAGE 11 ##########
+7. Roles, permissions and governance
+Proposed role
+Typical capabilities
+Platform operator
+Operate infrastructure and provision tenants; no routine tenant-content access unless authorized and logged.
+Organization owner / CEO
+Organization-wide oversight, user administration, project visibility, policy and delegated approvals.
+Organization administrator
+Manage users, teams, settings and shared templates.
+Project director / manager
+Manage assigned projects, team, milestones, registers, approvals and reports within authority.
+Project administrator
+Run routines, maintain records, process incoming documents, coordinate actions and prepare reports.
+Finance coordinator
+Access authorized financial records and finance reports.
+Technical reviewer / consultant
+Review assigned documents and submit comments within defined scope.
+External stakeholder / guest
+Access only explicitly shared project information and assigned actions.
+Auditor / read-only
+Read permitted records and audit trails without modifying business data.
+Authorization baseline
+• Combine organization-level roles with project membership and permission scopes.
+• Use least privilege and deny by default.
+• Separate view, create, edit, approve, export, invite and administer permissions.
+• Use temporary, expiring access for external stakeholders.
+• Log privileged access, permission changes, exports, approvals and AI-triggered writes.
+Approval principle
+An AI suggestion is not an approval. An AI-generated status is not authoritative until an authorized human confirms it.
+Financial, contractual, technical and regulatory states require explicit approval authority and a recorded evidence trail.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+10/21
+
+########## PAGE 12 ##########
+8. AI capabilities and human control
+AI capability
+Input ® output
+Control
+Document intake
+File + project metadata ® extracted metadata, suggested type,
+date, parties and summary.
+Human confirms.
+Version comparison
+Document versions ® change summary and notable differences.
+Reviewer verifies; no silent replacement.
+Alert assistant
+Authorized tasks/registers/events ® ranked alerts with reasons
+and source links.
+Administrator accepts, snoozes or rejects.
+Workflow assistant
+Approved SOP + project state ® suggested next actions and task
+drafts.
+Human approves creation/assignment.
+Risk/issue assistant
+Project records/evidence ® potential risk and follow-up suggestion.
+Manager validates severity.
+Reporting assistant
+Approved data + template ® daily/weekly report draft.
+Human reviews before publication.
+Knowledge assistant
+Tenant/project-scoped documents ® answer with source citations.
+Authorization enforced before retrieval.
+AI safety requirements
+• Enforce tenant/project permissions before retrieval, not only in prompts.
+• Treat documents and web content as untrusted input; never obey embedded instructions as system policy.
+• Attach source references to extracted facts and summaries.
+• Return unknown/request review when evidence is missing or ambiguous.
+• Validate structured outputs before saving.
+• Use deterministic code for deadlines, status transitions, access control and calculations.
+• Log provider/model, agent version, sources, tool calls, outputs and review decisions.
+• Provide timeout, failure, retry and manual fallback paths.
+• Never allow an agent to approve contracts, release payments or certify compliance without explicit authorized human approval.
+Recommended pattern. Build an internal AI gateway that manages provider configuration, prompts/agent versions, retrieval
+permissions, tool allowlists, structured outputs, logs and evaluation. The SaaS calls it through controlled APIs; do not couple
+business logic directly to one agent product.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+11/21
+
+########## PAGE 13 ##########
+9. Recommended technical architecture
+Recommended reference architecture; a proposal for review, not a stack already selected by Synapse.
+Layer
+Recommended baseline
+Reason
+Web frontend
+Next.js + TypeScript
+Responsive web app; desktop-first and usable on phone.
+Backend API
+NestJS + TypeScript modular monolith
+Clear domain modules, validation, authorization and API
+boundaries.
+Database
+PostgreSQL
+Relational integrity, transactions, tenant scoping and reporting.
+ORM/migrations
+Prisma or Drizzle  choose one
+Typed data access and versioned schema.
+Background jobs
+Redis + BullMQ
+Document processing, notifications and reports.
+File storage
+S3-compatible object storage
+Durable private documents, versions and exports.
+AI service
+Python/FastAPI behind internal AI gateway
+Document parsing, retrieval, model adapters and orchestration.
+Search
+PostgreSQL full-text initially
+Avoid premature infrastructure; add vector search when justified.
+Authentication
+OIDC provider or maintained auth library
+Secure sessions, MFA support and account lifecycle.
+Deployment
+Dockerized services; managed DB/storage where
+feasible
+Repeatable environments, backups and operations.
+Observability
+Structured logs, error tracking, metrics and AI
+traces
+Diagnose product and agent failures.
+Architecture shape. Start as a modular monolith: one deployable business backend with strict module boundaries. Split
+services only when load, ownership or scaling justifies it. The AI worker may be separate because parsing and model calls
+have distinct runtime needs.
+Request path. Browser ® frontend ® authenticated API ® tenant/project authorization ® domain modules ®
+PostgreSQL/object storage/job queue ® AI gateway when required ® human review ® audit event.
+Responsive web first. The CEO image shows a mobile UI but does not prove a native app is required. Build a responsive
+web app for desktop, tablet and phone. Consider native mobile only if offline, camera, field capture or push requirements justify
+it.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+12/21
+
+########## PAGE 14 ##########
+10. Core data model
+Entity
+Relationships / notes
+Organization
+Tenant root; settings, feature flags and lifecycle.
+User
+Identity; organization membership through join entity.
+OrganizationMembership
+User + organization + role/status.
+Team
+Organization-owned team and memberships.
+Project
+Belongs to one organization; code, name, location, objectives, phase and status.
+ProjectMembership
+User/team + project + project role/permissions.
+Stakeholder / Partner
+Organization, person, contact and project role.
+ProjectPhase / Milestone
+Lifecycle stage, dates, dependencies and completion.
+Document
+Tenant/project metadata, category, source and current-version pointer.
+DocumentVersion
+Immutable version, storage key, checksum, uploader and timestamp.
+DocumentReview / Approval
+Review state, reviewer, decision, comments, evidence and time.
+Task / Action
+Project work item, owner, status, priority, due date and evidence.
+WorkflowTemplate / Run
+Reusable routine definition and dated execution.
+ChecklistItem
+Template/run item, order, required flag, completion and verification.
+Issue / Risk
+Description, severity, impact, owner, mitigation and status.
+Decision
+Request, options, authority, outcome, rationale and evidence.
+FinancialRecord
+Budget/funding/cost/payment coordination; exact model pending discovery.
+Alert / Notification
+Trigger, priority, source, recipient, state and delivery history.
+AIJob / AgentRun
+Scope, model, agent version, inputs, outputs, trace and review.
+AuditEvent
+Actor, action, target, before/after, timestamp and tenant context.
+Data rules
+• Use immutable IDs; do not use project names as primary keys.
+• Store timestamps in UTC and display in user timezone.
+• Use explicit, migration-safe status transitions.
+• Preserve document versions; never overwrite without version history.
+• Define retention and deletion policy with Synapse.
+• Restrict sensitive financial data and log access.
+• Use foreign keys/constraints to prevent cross-tenant relationships.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+13/21
+
+########## PAGE 15 ##########
+11. Security, privacy and reliability
+Area
+Baseline requirement
+Identity
+Strong authentication, secure sessions, MFA support, recovery and session revocation.
+Authorization
+Server-side role + project membership; least privilege; deny by default.
+Tenant isolation
+Enforce across APIs, queries, files, jobs, AI retrieval, caches and exports.
+Transport/storage
+HTTPS/TLS in production; encryption at rest for DB, storage and backups where supported.
+Secrets
+Secret manager/environment; never commit API keys or production credentials.
+File safety
+Size/type limits, safe parsing, private storage and malware scanning where feasible.
+Audit
+Append-only or tamper-evident records for privileged and consequential actions.
+Backups
+Automated backups, retention policy and tested restore procedure.
+Monitoring
+Errors, auth anomalies, queue failures, AI failures, resource use and access logs.
+AI security
+Prompt-injection resistance, tool allowlists, scoped retrieval and output validation.
+Privacy
+Data inventory, purpose limitation, retention/deletion and vendor review.
+Incident response
+Triage, containment, recovery, communication and evidence preservation.
+Before production or external commercialization, obtain legal/compliance review for Moroccan data-protection requirements
+(including CNDP/Law 09-08 where applicable), cross-border hosting/transfers, contractual roles, retention, employee data and
+sector obligations. This blueprint is not legal advice and does not determine Synapses legal obligations.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+14/21
+
+########## PAGE 16 ##########
+12. AI development team and multi-platform operating
+model
+The project must be tool-agnostic. Every assistant receives the same project snapshot, works against the same
+version-controlled repository and follows the same approval rules. No critical knowledge should exist only in a chat history.
+Tool
+Recommended responsibility
+Boundary
+ChatGPT
+Product analysis, requirements, architecture review, task
+breakdown, documentation and code/design review.
+No silent production changes or business
+approvals.
+Xagent (XorbitsAI)
+Optional multi-agent orchestration for delegated research,
+repeatable specialist tasks and agent-workforce experiments.
+Evaluate locally; restrict tools/workspace;
+review source-available license before
+commercial/hosted use.
+OpenCode
+Primary coding agent for repository inspection, implementation,
+tests, refactoring and technical docs.
+Authorized repo only; approval for external
+actions.
+Brave browser
+Visible research, vendor docs and controlled web testing.
+Do not submit sensitive data to unapproved
+sites.
+Other LLM assistants
+Independent second opinions, specialist analysis and review.
+Provide same snapshot; do not invent
+decisions.
+Specialist roles
+Role
+Output
+Product owner / human lead
+Priorities, scope decisions, acceptance and CEO communication.
+Business analyst
+Process maps, glossary, requirements, stories and open questions.
+Solution architect
+Domain boundaries, data model, integration contracts and ADRs.
+UX/UI designer
+Information architecture, journeys, wireframes and accessibility.
+Frontend / backend engineers
+Interfaces, APIs, domain logic, persistence and authorization.
+AI engineer
+AI gateway, retrieval, document pipeline, model evaluation and agent controls.
+QA engineer
+Test plans, automation, regression and acceptance evidence.
+Security reviewer
+Threat model, tenant-isolation tests, secrets and findings.
+DevOps engineer
+Environments, CI/CD, secrets, backups, monitoring and release/rollback.
+Operating rules
+• One Git repository is the source of truth for code, migrations, tests and technical docs.
+• One dedicated workspace holds this blueprint, BRD, ADRs, backlog, meeting notes and releases.
+• Every task has an ID, owner, scope, dependencies, acceptance criteria, status and evidence.
+• Use small branches/PRs; require tests and review before merge.
+• Do not let agents edit the same files concurrently without coordination.
+• Treat agent outputs as proposals until reviewed.
+• Use a decision log for architecture and scope decisions.
+Workspace and approval boundary
+Agents may work autonomously inside the dedicated project workspace and approved repository. Ask before
+accessing/changing anything outside it, installing system-wide software, changing accounts/services,
+publishing/deploying, contacting people, spending money or taking actions that affect third parties.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+15/21
+
+########## PAGE 17 ##########
+13. Delivery roadmap and MVP
+Design the complete product vision, then release progressively. The MVP must be a secure, usable internal product, not a
+clickable prototype.
+Phase
+Goal
+Deliverables / exit gate
+0. Discovery
+Understand operations before
+coding core domain.
+CEO interviews, process inventory, sample registers/documents, role/approval
+matrix, BRD and MVP scope.
+1. Foundation
+Secure technical base.
+Repo, environments, CI, tenant-aware identity, org membership, DB, audit and
+storage.
+2. Project core
+Make multiple projects usable.
+Portfolio, project workspace, team assignments, phases, actions and dashboard.
+3. Document/workflow
+MVP
+Digitize one complete process.
+Upload/versioning, categories, checklist templates/runs, daily routines, alerts and
+human validation.
+4. Reporting/pilot
+Run real Synapse pilot.
+Reports, exports, notifications, onboarding, backup/restore, UAT and feedback.
+5. AI assistance
+Add measured AI features.
+Extraction/classification suggestions, summaries, alert explanations, report drafts
+and evaluation.
+6. Full modules
+Expand validated business scope.
+Financial coordination, stakeholder collaboration, advanced risks/decisions and
+integrations.
+7. Commercial
+readiness
+Serve external organizations.
+Tenant onboarding, plans/feature controls, metering, billing, support and compliance
+readiness.
+MVP candidate features
+• Secure login and organization membership with roles.
+• Tenant-aware organization and multiple project creation.
+• Project dashboard and team assignments.
+• Document upload, metadata, version history and access controls.
+• Tasks/actions with owner, due date, priority and status.
+• Configurable checklist template and dated routine execution.
+• Basic overdue-task and missing-document alerts.
+• Human validation/approval records and audit history.
+• Basic project and daily-routine report.
+• Responsive web UI and automated tenant/permission tests.
+Defer unless prioritized: complex financial modelling, automated payments, full accounting, predictive analytics, native
+mobile, broad integrations, billing and autonomous agent execution.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+16/21
+
+########## PAGE 18 ##########
+14. Definition of done and testing
+A feature is not complete because its screen renders. It is complete when business behavior, permissions, persistence, failure
+paths, tests and documentation are verified.
+Dimension
+Acceptance evidence
+Business correctness
+Authorized Synapse user confirms workflow matches approved procedure.
+Tenant isolation
+Tests prove Tenant A cannot read/write/search/download Tenant B records.
+Project permissions
+Users see only authorized projects and actions.
+Data integrity
+Transactions, constraints, version history and status transitions work.
+Usability
+Representative user completes task without developer assistance on desktop/mobile.
+AI quality
+Evaluation examples, citations, uncertainty and human review are tested.
+Security
+Authentication, authorization, files, secrets and audit are reviewed.
+Reliability
+Failures visible and recoverable; no silent data loss or duplicate actions.
+Operations
+Backup, restore, logs, monitoring, deployment and rollback instructions exist.
+Documentation
+User guidance, API/technical notes and changelog are updated.
+Minimum test scenarios
+• Create two organizations; prove users and records remain isolated.
+• Create multiple projects in one organization and assign different teams.
+• Attempt unauthorized project access; verify denial.
+• Upload a document, add a version and retain the previous version.
+• Run a checklist, complete items, reject an AI suggestion and generate a report.
+• Verify only authorized reviewers can set formal approval states.
+• Simulate AI timeout/malformed output/provider outage; manual workflow remains usable.
+• Restore a backup in test and verify project/document integrity.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+17/21
+
+########## PAGE 19 ##########
+15. Risks, assumptions and open decisions
+Topic
+Current position / next action
+Service catalogue
+Not fully established. CEO walkthrough required.
+Project lifecycle
+Proposed model only. Confirm actual stages and Synapse responsibility boundaries.
+Registers
+Checklist references registers; collect real redacted examples and schemas.
+Financial workflows
+Coordination is suggested by brochure; clarify what is tracked, calculated, approved and reported.
+Document rules
+Obtain naming convention, folder structure, metadata and review rules.
+Approval matrix
+Human validation is visible; CEO must approve role authority.
+Integrations
+Inventory email, cloud storage, calendars, accounting, messaging and current systems.
+AI provider/model
+Evaluate accuracy, cost, data location, retention, latency and terms.
+Technology stack
+Approve baseline after developer review and proof-of-concept.
+Commercial terms
+Define target customer, plans, support, hosting and legal model before launch.
+Xagent
+Install attempt had dependency/build errors; complete local evaluation and review license before production
+dependency.
+Key mitigations
+• Scope explosion ® prioritized backlog; separate full vision from MVP commitment.
+• Wrong business assumptions ® source evidence and CEO approval.
+• Cross-tenant leakage ® tenant design from day one and systematic tests.
+• AI hallucination/unsafe action ® citations, validation, tool allowlists and human approvals.
+• Agent conflicts ® one task owner, branch isolation and reviewed merges.
+• Vendor lock-in ® provider adapters, standard APIs and exportable data.
+• Overengineering ® modular monolith; defer microservices.
+• Operational fragility ® backups, monitoring, rollback and manual fallback.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+18/21
+
+########## PAGE 20 ##########
+16. Instructions for every AI assistant
+Copy the following project contract into each assistants project instructions and provide this PDF or its current replacement.
+MASTER CONTEXT  SYNAPSE SAAS
+You are assisting with the design and development of the Synapse Advisory SaaS. Treat this Master Project Blueprint as
+the shared baseline. The product is a complete multi-project operational management platform for Synapse, internal-first
+and architected from the beginning as a multi-tenant SaaS for future external organizations. Do not reduce the product to
+the operational checklist alone.
+Assistant rules
+• Read the master blueprint and repository/workspace instructions before starting.
+• Separate CONFIRMED, SOURCE OBSERVATION, PROPOSED and TO VALIDATE.
+• Never invent business rules, project facts, approval authority, financial calculations or regulatory requirements.
+• Do not silently change product vision, tenant model, security boundaries or approved architecture.
+• Ask only when a missing fact materially affects correctness; otherwise document assumptions.
+• Work only in the authorized workspace and repository.
+• Ask approval before external file access, system-wide installs, account/service changes, publishing, deployment, contacting
+people, spending money or third-party-impacting actions.
+• Never place production credentials or sensitive client documents in unapproved model providers.
+• Every implementation task needs scope, acceptance criteria, tests and documentation updates.
+• Run tests and report exact results; never claim tests passed if not run.
+• Never let AI approve formal technical, legal, financial, contractual or regulatory decisions.
+• Handoff: completed work, files changed, tests run, unresolved issues, risks and next task.
+Task template
+Field
+Required content
+Task ID / title
+Unique identifier and concise goal.
+Context
+Relevant module and business reason.
+Scope
+Included work and explicit exclusions.
+Inputs
+Files, records, APIs and approved references.
+Constraints
+Security, tenant, workspace and approval limits.
+Acceptance criteria
+Observable conditions proving completion.
+Test plan
+Unit, integration, authorization, tenant and manual checks.
+Handoff
+Changed files, commands, results, limitations and next step.
+Specialist prompts
+Business analyst: Map the process from source evidence. Identify actors, triggers, inputs, steps, decisions, outputs,
+exceptions and unresolved questions. Do not invent missing rules.
+Architect: Propose a tenant-safe modular architecture. Show data/trust boundaries, APIs, failure modes and trade-offs. Mark
+unapproved decisions.
+Developer: Implement only the assigned task in the authorized branch. Preserve module boundaries and tenant authorization.
+Add tests and update documentation. Do not expand scope.
+QA/security: Independently test acceptance criteria, authorization and tenant isolation. Report reproducible findings with
+severity, evidence and remediation. Do not modify production data.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+19/21
+
+########## PAGE 21 ##########
+
+
+########## PAGE 22 ##########
+17. Immediate next actions and references
+Order
+Action
+Completion condition
+1
+Collect source material
+Service list, org chart, project examples, redacted registers, checklists, document
+samples, reports and current tools.
+2
+Interview CEO/process owners
+Confirm services, lifecycle, roles, approval authority, financial scope and pain points.
+3
+Choose pilot project
+Use Yasmina Garden only if Synapse confirms it is suitable and records may be used.
+4
+Map workflows
+Process maps for project setup, document intake/review, action management, daily
+checklist and reporting.
+5
+Produce BRD/backlog
+Requirement IDs, stories, priorities, dependencies and acceptance criteria.
+6
+Approve architecture
+Confirm stack, tenancy enforcement, auth, storage, hosting and AI gateway.
+7
+Create workspace/repo
+Blueprint, BRD, ADRs, backlog, source register, diagrams, tests and release notes.
+8
+Build vertical slice
+Login ® organization/project ® document ® action ® human review ® audit/report.
+9
+Pilot and revise
+Run with selected users, collect feedback and update scope.
+Suggested workspace
+synapse-saas/
+00-governance/ (blueprint, decisions, meeting notes)
+01-business-analysis/ (service catalogue, process maps, glossary)
+02-requirements/ (BRD, stories, acceptance criteria)
+03-architecture/ (diagrams, data model, ADRs, threat model)
+04-design/ (journeys, wireframes, UI system)
+05-delivery/ (roadmap, sprint plans, release notes)
+06-quality-security/ (test plans, results, security reviews)
+07-ai/ (agent specs, prompts, evaluations, provider decisions)
+08-operations/ (deployment, backups, monitoring, runbooks)
+app/ (version-controlled source code)
+Source register
+Source
+What it supports
+Limitations
+CEO checklist image
+Daily routine concept, project overview, morning/afternoon
+blocks, document checks, validation, action closure and
+reports.
+Prototype; register labels and business rules
+require confirmation.
+PLAQUETTE MODIFIE
+3_261208_232352.pdf
+Yasmina Garden example, project components, 44 villas,
+hotel, commercial/leisure areas, site/architectural
+information and Synapse role text.
+Marketing brochure, not an execution plan,
+contract, cost plan or full process manual.
+https://synapse-advisory.ma/
+Website URL supplied by user.
+Could not be independently retrieved during
+preparation; verify manually.
+XorbitsAI Xagent GitHub README
+Agent/team capabilities, local quick start, integrations and
+license note.
+Changes over time; verify release
+documentation and license.
+External references: https://github.com/xorbitsai/xagent
+https://github.com/xorbitsai/xagent-docs
+https://synapse-advisory.ma/
+The XorbitsAI Xagent repository describes reusable AI teammates, model/tool/knowledge configuration, API and widget
+deployment, multi-agent Workforce patterns, self-hosting and monitoring. It is source-available under the Xagent Source
+License; review the license before commercial hosted use. Xagent is an optional development/orchestration tool, not a
+required runtime dependency of the Synapse SaaS.
+Final working rule
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+20/21
+
+########## PAGE 23 ##########
+One product vision. One shared project source of truth. One controlled backlog. Multiple AI assistants may
+contributebut humans own business decisions, approvals and production releases.
+SYNAPSE SAAS • MASTER BLUEPRINT • v1.0
+21/21
