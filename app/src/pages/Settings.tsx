@@ -86,6 +86,8 @@ export function SettingsPage() {
             <Toggle checked={state.settings.notificationsPayments} onChange={(value) => patch({ notificationsPayments: value })} label={t('organization.notifPayments')} description={t('settings.notifPaymentsDesc')} />
             <Toggle checked={state.settings.notificationsReminders} onChange={(value) => patch({ notificationsReminders: value })} label={t('organization.notifReminders')} description={t('settings.notifRemindersDesc')} />
             <Toggle checked={state.settings.notificationsEscalations} onChange={(value) => patch({ notificationsEscalations: value })} label={t('organization.notifEscalations')} description={t('settings.notifEscalationsDesc')} />
+            <Toggle checked={state.settings.notificationsObjectives} onChange={(value) => patch({ notificationsObjectives: value })} label={t('settings.notifObjectives')} description={t('settings.notifObjectivesDesc')} />
+            <Toggle checked={state.settings.notificationsModifications} onChange={(value) => patch({ notificationsModifications: value })} label={t('settings.notifModifications')} description={t('settings.notifModificationsDesc')} />
           </div>
           <InfoNote tone="neutral" icon={ShieldCheck} className="mt-2">{t('settings.storedLocally')}</InfoNote>
         </Card>

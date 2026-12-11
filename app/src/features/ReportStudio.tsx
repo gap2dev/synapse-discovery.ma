@@ -12,7 +12,9 @@ import {
   Printer,
   Wallet,
   ShieldAlert,
+  Target,
   Timer,
+  Wrench,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useApp, pendingApprovals } from '@/state/AppState'
@@ -34,7 +36,7 @@ import { Spinner } from '@/components/Animated'
 import { downloadJson } from '@/lib/utils'
 import { todayIso } from '@/lib/utils'
 
-type ReportType = 'project' | 'portfolio' | 'daily' | 'risk' | 'field' | 'payment'
+type ReportType = 'project' | 'portfolio' | 'daily' | 'risk' | 'field' | 'payment' | 'objective' | 'modification'
 
 interface CatalogueEntry {
   id: ReportType
@@ -50,6 +52,8 @@ const catalogue: CatalogueEntry[] = [
   { id: 'risk', titleKey: 'reports.riskReport', descKey: 'reports.riskReportDesc', icon: ShieldAlert },
   { id: 'field', titleKey: 'v2.field.title', descKey: 'v2.field.description', icon: HardHat },
   { id: 'payment', titleKey: 'v2.finance.title', descKey: 'v2.finance.description', icon: Wallet },
+  { id: 'objective', titleKey: 'v3.reports.objectiveTitle', descKey: 'v3.reports.objectiveDesc', icon: Target },
+  { id: 'modification', titleKey: 'v3.reports.modificationTitle', descKey: 'v3.reports.modificationDesc', icon: Wrench },
 ]
 
 export function ReportStudio({ projectId, compact = false }: { projectId?: string; compact?: boolean }) {
@@ -163,6 +167,8 @@ export function ReportStudio({ projectId, compact = false }: { projectId?: strin
               {generated.type === 'risk' && project ? <RiskReport projectId={project.id} /> : null}
               {generated.type === 'field' && project ? <FieldOperationsReport projectId={project.id} /> : null}
               {generated.type === 'payment' && project ? <PaymentCoordinationReport projectId={project.id} /> : null}
+              {generated.type === 'objective' && project ? <ObjectiveProgressReport projectId={project.id} /> : null}
+              {generated.type === 'modification' && project ? <WorkModificationReport projectId={project.id} /> : null}
 
               <div className="border-t border-ink-600/50 pt-2 text-[9.5px] leading-relaxed text-mist-600">{t('reports.reportNote')}</div>
             </div>
@@ -421,6 +427,8 @@ function buildReportPayload(type: ReportType, state: ReturnType<typeof useApp>['
     invoices: projectId ? state.invoices.filter((item) => item.projectId === projectId) : undefined,
     reminders: projectId ? state.reminders.filter((item) => item.projectId === projectId) : undefined,
     escalations: projectId ? state.escalations.filter((item) => item.projectId === projectId) : undefined,
+    objectives: projectId ? state.objectives.filter((item) => item.projectId === projectId) : undefined,
+    workModifications: projectId ? state.workModifications.filter((item) => item.projectId === projectId) : undefined,
   }
 }
 
@@ -532,6 +540,87 @@ function PaymentCoordinationReport({ projectId }: { projectId: string }) {
         )}
       </Section>
       <InfoNote tone="amber">{t('v2.finance.noTransfer')}</InfoNote>
+    </div>
+  )
+}
+
+function ObjectiveProgressReport({ projectId }: { projectId: string }) {
+  const { state } = useApp()
+  const { t, loc, fmt } = useT()
+  const objectives = state.objectives.filter((o) => o.projectId === projectId)
+  const completed = objectives.filter((o) => o.status === 'completed').length
+  const overdue = objectives.filter((o) => o.status !== 'completed' && o.targetDate < new Date().toISOString().slice(0, 10)).length
+  const avg = objectives.length ? Math.round(objectives.reduce((s, o) => s + o.progress, 0) / objectives.length) : 0
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-4">
+        <MiniStat label={t('v3.objectives.total')} value={String(objectives.length)} />
+        <MiniStat label={t('v3.objectiveStatus.completed')} value={String(completed)} tone="emerald" />
+        <MiniStat label={t('v3.objectives.overdue')} value={String(overdue)} tone={overdue ? 'rose' : undefined} />
+        <MiniStat label={t('v3.reports.avgProgress')} value={`${avg}%`} tone="cyan" />
+      </div>
+      <Section title={t('v3.reports.objectiveSection')} icon={Target}>
+        {objectives.length === 0 ? <p className="text-[11px] text-mist-500">{t('v3.objectives.none')}</p> : (
+          <div className="space-y-2">
+            {objectives.map((o) => (
+              <div key={o.id} className="rounded-lg border border-ink-600/60 bg-ink-850/40 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[12px] font-medium text-mist-100">{loc(o.title)}</span>
+                  <Badge tone={o.status === 'completed' ? 'emerald' : o.status === 'delayed' ? 'rose' : o.status === 'in-progress' ? 'cyan' : 'neutral'}>{t(`v3.objectiveStatus.${o.status}` as never)}</Badge>
+                </div>
+                <div className="mt-1 flex flex-wrap gap-3 text-[10.5px] text-mist-500">
+                  <span>{t('v3.objectives.progress')}: {o.progress}%</span>
+                  <span>{t('v3.objectives.target')}: {fmt.date(o.targetDate)}</span>
+                  <span>{t('v3.objectives.responsible')}: {o.responsibleIds.length}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
+    </div>
+  )
+}
+
+function WorkModificationReport({ projectId }: { projectId: string }) {
+  const { state } = useApp()
+  const { t, loc, fmt } = useT()
+  const mods = state.workModifications.filter((m) => m.projectId === projectId)
+  const pending = mods.filter((m) => m.status === 'requested' || m.status === 'under-review').length
+  const approved = mods.filter((m) => ['approved','assigned','in-progress','completed','verified'].includes(m.status)).length
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-4">
+        <MiniStat label={t('v3.modifications.title')} value={String(mods.length)} />
+        <MiniStat label={t('v3.reports.pendingMods')} value={String(pending)} tone={pending ? 'amber' : undefined} />
+        <MiniStat label={t('v3.modificationStatus.approved')} value={String(approved)} tone="emerald" />
+        <MiniStat label={t('v3.modificationStatus.rejected')} value={String(mods.filter((m)=>m.status==='rejected').length)} tone="rose" />
+      </div>
+      <Section title={t('v3.reports.modificationSection')} icon={Wrench}>
+        {mods.length === 0 ? <p className="text-[11px] text-mist-500">{t('v3.modifications.none')}</p> : (
+          <div className="space-y-2">
+            {mods.map((m) => {
+              const participant = state.participants.find((p) => p.id === m.affectedParticipantId)
+              return (
+                <div key={m.id} className="rounded-lg border border-ink-600/60 bg-ink-850/40 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[12px] font-medium text-mist-100">{loc(m.title)}</span>
+                    <div className="flex gap-1.5">
+                      <Badge tone={m.type === 'additional-work' ? 'violet' : 'neutral'}>{t(`v3.modificationType.${m.type}` as never)}</Badge>
+                      <Badge tone={m.status === 'rejected' ? 'rose' : m.status === 'requested' || m.status === 'under-review' ? 'amber' : 'emerald'}>{t(`v3.modificationStatus.${m.status}` as never)}</Badge>
+                    </div>
+                  </div>
+                  <div className="mt-1 flex flex-wrap gap-3 text-[10.5px] text-mist-500">
+                    <span>{participant?.name ?? '—'}</span>
+                    <span>{t('common.deadline')}: {fmt.date(m.deadline)}</span>
+                    <span>{t('v3.modifications.history')}: {m.history.length}</span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </Section>
     </div>
   )
 }

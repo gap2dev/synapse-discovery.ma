@@ -15,6 +15,7 @@ import {
   evidence, verifications, invoices, paymentRequests, reminders, escalations,
   v2Automations, v2Notifications,
 } from './v2'
+import { objectives, workModifications } from './v3'
 
 /**
  * ILLUSTRATIVE DEMONSTRATION DATASET
@@ -63,5 +64,7 @@ export const seedState: AppState = {
   paymentRequests,
   reminders,
   escalations,
+  objectives,
+  workModifications,
   settings,
 }

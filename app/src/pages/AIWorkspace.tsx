@@ -18,8 +18,10 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Target,
   TriangleAlert,
   Wand2,
+  Wrench,
   X,
 } from 'lucide-react'
 import { projectFieldReports, projectPaymentRequests, useApp } from '@/state/AppState'
@@ -43,7 +45,7 @@ import { l } from '@/data/types'
 
 type AnalysisState = ReturnType<typeof useApp>['state']
 type Translate = (key: string, vars?: Record<string, string | number>) => string
-type SourceType = 'document' | 'task' | 'risk' | 'decision' | 'milestone' | 'fieldReport' | 'observation' | 'issue'
+type SourceType = 'document' | 'task' | 'risk' | 'decision' | 'milestone' | 'fieldReport' | 'observation' | 'issue' | 'objective' | 'modification'
 
 interface SuggestionDraft {
   id: string
@@ -65,9 +67,13 @@ interface AnalysisDraft {
 
 /** V2 scenarios use v2.* translation keys; the six original scenarios keep ai.tasks.* untouched. */
 const V2_TASK_IDS: AITask[] = ['fieldReport', 'issue', 'duplicate', 'department', 'executive', 'operationalReport']
+const V3_TASK_IDS: AITask[] = ['objective', 'modificationImpact', 'operational']
 
 function isV2Task(id: AITask): boolean {
   return V2_TASK_IDS.includes(id)
+}
+function isV3Task(id: AITask): boolean {
+  return V3_TASK_IDS.includes(id)
 }
 
 function sourceBadgeLabel(type: SourceType, t: Translate): string {
@@ -77,6 +83,8 @@ function sourceBadgeLabel(type: SourceType, t: Translate): string {
   if (type === 'fieldReport') return t('v2.field.recentReports')
   if (type === 'observation') return t('v2.field.observations')
   if (type === 'issue') return t('common.issue')
+  if (type === 'objective') return t('v3.objectives.title')
+  if (type === 'modification') return t('v3.modifications.title')
   return label
 }
 
@@ -93,6 +101,9 @@ const tasks: { id: AITask; icon: typeof Sparkles }[] = [
   { id: 'department', icon: Building2 },
   { id: 'executive', icon: BarChart3 },
   { id: 'operationalReport', icon: FileBarChart },
+  { id: 'objective', icon: Target },
+  { id: 'modificationImpact', icon: Wrench },
+  { id: 'operational', icon: Sparkles },
 ]
 
 /** Read-only helpers for the V2 deterministic scenarios. No state is mutated here. */
@@ -600,6 +611,88 @@ function buildAnalysis(task: AITask, project: Project, state: AnalysisState, t: 
         sources,
       }
     }
+
+    case 'objective': {
+      const objectives = state.objectives.filter((o) => o.projectId === project.id)
+      const overdue = objectives.filter((o) => o.status !== 'completed' && o.targetDate < new Date().toISOString().slice(0, 10))
+      const delayed = objectives.filter((o) => o.status === 'delayed')
+      const avg = objectives.length ? Math.round(objectives.reduce((s, o) => s + o.progress, 0) / objectives.length) : 0
+      return {
+        summary: l(
+          `${t('ai.simulated')}: ${objectives.length} objective(s) reviewed. Average progress ${avg}%. ${overdue.length} overdue, ${delayed.length} delayed. This analysis is illustrative and does not change objective status automatically.`,
+          `${t('ai.simulated')} : ${objectives.length} objectif(s) analysé(s). Avancement moyen ${avg} %. ${overdue.length} en retard, ${delayed.length} retardé(s). Cette analyse est illustrative et ne modifie pas automatiquement les statuts.`,
+        ),
+        findings: [
+          { label: l('Progress snapshot', 'Aperçu avancement'), detail: l(`Average progress ${avg}% across ${objectives.length} objective(s).`, `Avancement moyen ${avg} % sur ${objectives.length} objectif(s).`), tone: avg >= 60 ? 'positive' : 'warning' },
+          { label: l('Overdue / delayed', 'En retard / retardés'), detail: l(`${overdue.length} overdue objective(s), ${delayed.length} marked delayed.`, `${overdue.length} objectif(s) en retard, ${delayed.length} marqués retardés.`), tone: overdue.length ? 'risk' : 'positive' },
+          { label: l('Human confirmation', 'Confirmation humaine'), detail: l('Objective completion requires verified work and human confirmation.', 'L’achèvement des objectifs nécessite des travaux vérifiés et une confirmation humaine.'), tone: 'neutral' },
+        ],
+        suggestions: overdue.slice(0, 2).map((o, i) => ({
+          id: `sg-obj-${i + 1}`,
+          title: l(`Review overdue objective: ${o.title.en}`, `Réviser l’objectif en retard : ${o.title.fr}`),
+          rationale: l(`${t('ai.simulated')}: target date ${o.targetDate} has passed; confirm blockers and next steps.`, `${t('ai.simulated')} : la date cible ${o.targetDate} est dépassée ; confirmer les blocages et prochaines étapes.`),
+          priority: 'high' as const,
+          kind: 'action' as const,
+          responsibleId: o.responsibleIds[0] ?? project.ownerId,
+          suggestedDueDate: addDaysIso(3),
+          linkedType: 'milestone' as const,
+          linkedId: o.id,
+        })),
+        sources: objectives.slice(0, 4).map((o) => ({ type: 'objective' as const, label: o.title })),
+      }
+    }
+    case 'modificationImpact': {
+      const mods = state.workModifications.filter((m) => m.projectId === project.id)
+      const pending = mods.filter((m) => m.status === 'requested' || m.status === 'under-review')
+      const additional = mods.filter((m) => m.type === 'additional-work')
+      const impacted = mods.filter((m) => m.impact && ((m.impact.estAdditionalCost ?? 0) > 0 || (m.impact.estTimeImpactDays ?? 0) > 0))
+      return {
+        summary: l(
+          `${t('ai.simulated')}: ${mods.length} work modification(s) reviewed (${pending.length} pending). ${additional.length} involve additional work; ${impacted.length} carry illustrative cost/time impact. No instruction becomes active without approval.`,
+          `${t('ai.simulated')} : ${mods.length} modification(s) examinée(s) (${pending.length} en attente). ${additional.length} concernent des travaux supplémentaires ; ${impacted.length} ont un impact coût/délai illustratif. Aucune instruction ne devient active sans approbation.`,
+        ),
+        findings: [
+          { label: l('Pending review', 'En attente de revue'), detail: l(`${pending.length} modification(s) await review/approval.`, `${pending.length} modification(s) en attente de revue/approbation.`), tone: pending.length ? 'warning' : 'positive' },
+          { label: l('Additional work / impact', 'Travaux supplémentaires / impact'), detail: l(`${additional.length} additional-work request(s); ${impacted.length} with illustrative impact recorded.`, `${additional.length} demande(s) de travaux supplémentaires ; ${impacted.length} avec impact illustratif renseigné.`), tone: impacted.length ? 'warning' : 'neutral' },
+          { label: l('Approval boundary', 'Limite d’approbation'), detail: l('Requested changes are not instructions until approved by an authorized reviewer.', 'Les changements demandés ne sont pas des instructions tant qu’ils ne sont pas approuvés.'), tone: 'neutral' },
+        ],
+        suggestions: pending.slice(0, 2).map((m, i) => ({
+          id: `sg-mod-${i + 1}`,
+          title: l(`Review modification request: ${m.title.en}`, `Examiner la demande de modification : ${m.title.fr}`),
+          rationale: l(`${t('ai.simulated')}: confirm scope, impact, and approval decision before assignment.`, `${t('ai.simulated')} : confirmer le périmètre, l’impact et la décision d’approbation avant affectation.`),
+          priority: 'high' as const,
+          kind: 'action' as const,
+          responsibleId: project.ownerId,
+          suggestedDueDate: addDaysIso(2),
+        })),
+        sources: mods.slice(0, 4).map((m) => ({ type: 'modification' as const, label: m.title })),
+      }
+    }
+    case 'operational': {
+      const objectives = state.objectives.filter((o) => o.projectId === project.id)
+      const mods = state.workModifications.filter((m) => m.projectId === project.id)
+      const overdue = objectives.filter((o) => o.status !== 'completed' && o.targetDate < new Date().toISOString().slice(0, 10))
+      const pendingMods = mods.filter((m) => m.status === 'requested' || m.status === 'under-review')
+      return {
+        summary: l(
+          `${t('ai.simulated')}: operational snapshot — ${objectives.length} objective(s), ${mods.length} modification(s). ${overdue.length} objective(s) overdue, ${pendingMods.length} modification(s) pending review. Recommendations are illustrative; humans decide and approve.`,
+          `${t('ai.simulated')} : aperçu opérationnel — ${objectives.length} objectif(s), ${mods.length} modification(s). ${overdue.length} objectif(s) en retard, ${pendingMods.length} modification(s) en attente de revue. Recommandations illustratives ; les humains décident et approuvent.`,
+        ),
+        findings: [
+          { label: l('Objectives', 'Objectifs'), detail: l(`${objectives.filter((o)=>o.status==='completed').length}/${objectives.length} completed; ${overdue.length} overdue.`, `${objectives.filter((o)=>o.status==='completed').length}/${objectives.length} terminés ; ${overdue.length} en retard.`), tone: overdue.length ? 'warning' : 'positive' },
+          { label: l('Modifications', 'Modifications'), detail: l(`${pendingMods.length} pending review; ${mods.filter((m)=>m.status==='verified').length} verified.`, `${pendingMods.length} en attente de revue ; ${mods.filter((m)=>m.status==='verified').length} vérifiées.`), tone: pendingMods.length ? 'warning' : 'neutral' },
+          { label: l('Coordination', 'Coordination'), detail: l('Prioritize overdue objectives and pending modification approvals to reduce operational drift.', 'Prioriser les objectifs en retard et les approbations de modifications en attente pour réduire la dérive opérationnelle.'), tone: 'neutral' },
+        ],
+        suggestions: [
+          ...(overdue[0] ? [{ id: 'sg-op-1', title: l(`Recover overdue objective: ${overdue[0].title.en}`, `Rattraper l’objectif en retard : ${overdue[0].title.fr}`), rationale: l(`${t('ai.simulated')}: confirm blocker and owner action.`, `${t('ai.simulated')} : confirmer le blocage et l’action responsable.`), priority: 'high' as const, kind: 'action' as const, responsibleId: overdue[0].responsibleIds[0] ?? project.ownerId, suggestedDueDate: addDaysIso(2) }] : []),
+          ...(pendingMods[0] ? [{ id: 'sg-op-2', title: l(`Decide pending modification: ${pendingMods[0].title.en}`, `Décider la modification en attente : ${pendingMods[0].title.fr}`), rationale: l(`${t('ai.simulated')}: review impact and approve/reject with traceability.`, `${t('ai.simulated')} : examiner l’impact et approuver/rejeter avec traçabilité.`), priority: 'high' as const, kind: 'action' as const, responsibleId: project.ownerId, suggestedDueDate: addDaysIso(2) }] : []),
+        ],
+        sources: [
+          ...objectives.slice(0, 2).map((o) => ({ type: 'objective' as const, label: o.title })),
+          ...mods.slice(0, 2).map((m) => ({ type: 'modification' as const, label: m.title })),
+        ],
+      }
+    }
     case 'operationalReport': {
       const reports = projectFieldReports(state, project.id)
       const observations = reports.flatMap((report) => report.observations)
@@ -698,8 +791,8 @@ export function AIWorkspacePage() {
   const runner = useSimulatedTask()
 
   const project = orgProjects.find((item) => item.id === projectId) ?? orgProjects[0]
-  const taskLabel = (id: AITask) => (isV2Task(id) ? t(`v2.aiTasks.${id}`) : t(`ai.tasks.${id}`))
-  const taskDesc = (id: AITask) => (isV2Task(id) ? t(`v2.aiDesc.${id}`) : t(`ai.tasks.${id}Desc`))
+  const taskLabel = (id: AITask) => (isV3Task(id) ? t(`v3.aiTasks.${id}`) : isV2Task(id) ? t(`v2.aiTasks.${id}`) : t(`ai.tasks.${id}`))
+  const taskDesc = (id: AITask) => (isV3Task(id) ? t(`v3.aiDesc.${id}`) : isV2Task(id) ? t(`v2.aiDesc.${id}`) : t(`ai.tasks.${id}Desc`))
   const currentTaskDesc = taskDesc(task)
 
   useEffect(() => {

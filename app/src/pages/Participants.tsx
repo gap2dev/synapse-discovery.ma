@@ -399,6 +399,34 @@ export function ParticipantsPage() {
             </PanelCard>
           </>
         ) : null}
+
+        <PanelCard title={t('v3.objectives.title')} icon={ShieldCheck} count={state.objectives.filter((o) => o.organizationId === state.organizationId && o.responsibleIds.includes(participant.id) && inScope(o.projectId)).length}>
+          <RowList
+            rows={state.objectives.filter((o) => o.organizationId === state.organizationId && o.responsibleIds.includes(participant.id) && inScope(o.projectId)).map((o) => ({
+              id: o.id,
+              title: loc(o.title),
+              meta: `${projectName(o.projectId)} · ${t('v3.objectives.progress')}: ${o.progress}% · ${fmt.date(o.targetDate)}`,
+              badge: t(`v3.objectiveStatus.${o.status}` as never),
+              badgeTone: o.status === 'completed' ? 'emerald' : o.status === 'delayed' ? 'rose' : o.status === 'in-progress' ? 'cyan' : 'neutral',
+            }))}
+            empty={t('v3.objectives.none')}
+            icon={ShieldCheck}
+          />
+        </PanelCard>
+
+        <PanelCard title={t('v3.modifications.title')} icon={FileText} count={state.workModifications.filter((m) => m.organizationId === state.organizationId && m.affectedParticipantId === participant.id && inScope(m.projectId) && !['requested','under-review','rejected'].includes(m.status)).length}>
+          <RowList
+            rows={state.workModifications.filter((m) => m.organizationId === state.organizationId && m.affectedParticipantId === participant.id && inScope(m.projectId) && !['requested','under-review','rejected'].includes(m.status)).map((m) => ({
+              id: m.id,
+              title: loc(m.title),
+              meta: `${projectName(m.projectId)} · ${loc(m.location)} · ${fmt.date(m.deadline)}`,
+              badge: t(`v3.modificationStatus.${m.status}` as never),
+              badgeTone: m.status === 'verified' || m.status === 'completed' ? 'emerald' : 'cyan',
+            }))}
+            empty={t('v3.modifications.none')}
+            icon={FileText}
+          />
+        </PanelCard>
       </div>
     </div>
   )

@@ -13,6 +13,7 @@ import {
   Sparkles,
   Trash2,
   UserRound,
+  Wrench,
 } from 'lucide-react'
 import {
   activeParticipant,
@@ -74,7 +75,7 @@ const emptyDraft = (): DraftObservation => ({
 
 export function FieldWorkspacePage() {
   const { state, dispatch, toast } = useApp()
-  const { t, loc, fmt } = useT()
+  const { t, loc, fmt, lang } = useT()
   const [params, setParams] = useSearchParams()
 
   const orgProjects = useOrgProjects()
@@ -683,6 +684,34 @@ export function FieldWorkspacePage() {
                       >
                         {t('v2.field.verify')}
                       </Button>
+                      {obs.type === 'problem' ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          icon={Wrench}
+                          onClick={() => {
+                            dispatch({
+                              type: 'modification-create',
+                              input: {
+                                projectId,
+                                type: 'instruction-change',
+                                title: loc(obs.title),
+                                affectedParticipantId: obs.responsibleId ?? active.id,
+                                location: loc(openReport.title),
+                                originalInstruction: loc(obs.detail),
+                                newInstruction: (lang === 'fr' ? 'À préciser — instruction mise à jour requise.' : 'To be specified — updated instruction required.'),
+                                reason: loc(obs.title),
+                                priority: 'medium',
+                                requestDate: new Date().toISOString().slice(0,10),
+                                deadline: addDaysIso(7),
+                              },
+                            })
+                            toast(lang === 'fr' ? 'Demande de modification créée (démo) — approbation requise.' : 'Modification request created (demo) — approval required.', 'success')
+                          }}
+                        >
+                          {t('v3.modifications.request')}
+                        </Button>
+                      ) : null}
                     </div>
                     {passed.has(`observation:${obs.id}`) ? (
                       <div className="mt-2 flex items-center gap-1 text-[10px] text-emerald-300">

@@ -138,46 +138,65 @@ export function OrganizationPage() {
       ) : null}
 
       {tab === 'departments' ? (
-        <div className="grid gap-4 xl:grid-cols-2">
-          <Card className="p-4">
-            <CardHeader title={t('v2.participants.title')} description={t('v2.participants.note')} icon={UserRoundCog} />
-            <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
-              {state.participants.filter((p) => p.organizationId === state.organizationId).map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => {
-                    dispatch({ type: 'participant', id: p.id })
-                    toast(`${t('v2.participants.switch')}: ${p.name}`, 'default')
-                  }}
-                  className={cn(
-                    'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors',
-                    state.participantId === p.id ? 'border-cyan-400/35 bg-cyan-400/[0.07]' : 'border-ink-600/60 hover:border-ink-500 hover:bg-ink-800/50',
-                  )}
-                >
-                  <Avatar name={p.name} tone={p.tone} size="xs" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[11.5px] text-mist-200">{p.name}</span>
-                    <span className="block truncate text-[9.5px] text-mist-500">{t(`v2.participantType.${p.type}`)}</span>
-                  </span>
-                  {state.participantId === p.id ? <Check className="size-3.5 text-cyan-300" /> : null}
-                </button>
-              ))}
-            </div>
-          </Card>
-          <Card className="p-4">
-            <CardHeader title={t('v2.departments.title')} description={t('v2.participants.effective')} icon={Building2} />
-            <div className="mt-3 space-y-2">
-              {state.departments.filter((d) => d.organizationId === state.organizationId).map((d) => (
-                <div key={d.id} className="rounded-lg border border-ink-600/60 bg-ink-850/40 p-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11.5px] font-medium text-mist-200">{loc(d.name)}</span>
-                    <span className="text-[9.5px] text-mist-500">{d.participantIds.length}</span>
-                  </div>
-                  <p className="mt-0.5 text-[10px] text-mist-500">{loc(d.focus)}</p>
-                </div>
-              ))}
-            </div>
-          </Card>
+        <div className="space-y-4">
+          <div className="grid gap-4 xl:grid-cols-2">
+            <Card className="p-4">
+              <CardHeader title={t('v2.participants.title')} description={t('v2.participants.note')} icon={UserRoundCog} />
+              <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                {state.participants.filter((p) => p.organizationId === state.organizationId).map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => {
+                      dispatch({ type: 'participant', id: p.id })
+                      toast(`${t('v2.participants.switch')}: ${p.name}`, 'default')
+                    }}
+                    className={cn(
+                      'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors',
+                      state.participantId === p.id ? 'border-cyan-400/35 bg-cyan-400/[0.07]' : 'border-ink-600/60 hover:border-ink-500 hover:bg-ink-800/50',
+                    )}
+                  >
+                    <Avatar name={p.name} tone={p.tone} size="xs" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[11.5px] text-mist-200">{p.name}</span>
+                      <span className="block truncate text-[9.5px] text-mist-500">{t(`v2.participantType.${p.type}`)}</span>
+                    </span>
+                    {state.participantId === p.id ? <Check className="size-3.5 text-cyan-300" /> : null}
+                  </button>
+                ))}
+              </div>
+            </Card>
+            <Card className="p-4">
+              <CardHeader title={t('v2.departments.title')} description={t('v2.participants.effective')} icon={Building2} />
+              <div className="mt-3 space-y-2">
+                {state.departments.filter((d) => d.organizationId === state.organizationId).map((d) => {
+                  const deptObjectives = state.objectives.filter((o) => o.departmentId === d.id)
+                  const deptParticipantIds = new Set(d.participantIds)
+                  const deptMods = state.workModifications.filter((m) => deptParticipantIds.has(m.affectedParticipantId))
+                  return (
+                    <div key={d.id} className="rounded-lg border border-ink-600/60 bg-ink-850/40 p-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11.5px] font-medium text-mist-200">{loc(d.name)}</span>
+                        <span className="text-[9.5px] text-mist-500">{d.participantIds.length}</span>
+                      </div>
+                      <p className="mt-0.5 text-[10px] text-mist-500">{loc(d.focus)}</p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        <Badge tone="cyan">{deptObjectives.length} {t('v3.exec.objectives').toLowerCase()}</Badge>
+                        <Badge tone={deptMods.some((m)=>m.status==='requested'||m.status==='under-review') ? 'amber' : 'neutral'}>
+                          {deptMods.length} {t('v3.modifications.title').toLowerCase()}
+                        </Badge>
+                      </div>
+                      {(deptObjectives.length > 0 || deptMods.length > 0) ? (
+                        <div className="mt-2 space-y-1 text-[10px] text-mist-400">
+                          {deptObjectives.slice(0,2).map((o) => <div key={o.id} className="truncate">• {loc(o.title)} <span className="text-mist-600">({t(`v3.objectiveStatus.${o.status}` as never)})</span></div>)}
+                          {deptMods.slice(0,2).map((m) => <div key={m.id} className="truncate">• {loc(m.title)} <span className="text-mist-600">({t(`v3.modificationStatus.${m.status}` as never)})</span></div>)}
+                        </div>
+                      ) : null}
+                    </div>
+                  )
+                })}
+              </div>
+            </Card>
+          </div>
         </div>
       ) : null}
 

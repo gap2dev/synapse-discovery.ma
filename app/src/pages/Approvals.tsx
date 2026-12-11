@@ -9,10 +9,11 @@ import {
   Inbox,
   ShieldCheck,
   Wallet,
+  Wrench,
   X,
   XCircle,
 } from 'lucide-react'
-import { pendingApprovals, pendingPaymentApprovals, pendingVerifications, useApp } from '@/state/AppState'
+import { pendingApprovals, pendingPaymentApprovals, pendingVerifications, pendingModificationApprovals, useApp } from '@/state/AppState'
 import { useT } from '@/i18n'
 import {
   Badge,
@@ -31,7 +32,7 @@ import { FadeIn } from '@/components/Animated'
 import { cn } from '@/lib/utils'
 import type { ApprovalItem } from '@/data/types'
 
-type KindFilter = 'all' | 'document' | 'decision' | 'paymentRequest' | 'verification'
+type KindFilter = 'all' | 'document' | 'decision' | 'paymentRequest' | 'verification' | 'modification'
 
 export function ApprovalsPage() {
   const { state, dispatch, toast } = useApp()
@@ -42,7 +43,7 @@ export function ApprovalsPage() {
   const [confirmKind, setConfirmKind] = useState<'approve' | 'reject' | null>(null)
 
   const queue = useMemo(
-    () => [...pendingApprovals(state), ...pendingPaymentApprovals(state), ...pendingVerifications(state)],
+    () => [...pendingApprovals(state), ...pendingPaymentApprovals(state), ...pendingVerifications(state), ...pendingModificationApprovals(state)],
     [state],
   )
   const filtered = filter === 'all' ? queue : queue.filter((item) => item.kind === filter)
@@ -102,6 +103,14 @@ export function ApprovalsPage() {
           note: comment.trim() || t('v2.field.verificationRequired'),
         },
       })
+    } else if (active.kind === 'modification') {
+      dispatch({
+        type: 'modification-status',
+        id: active.refId,
+        status: approve ? 'approved' : 'rejected',
+        note: comment.trim() || (approve ? 'Approved (illustrative).' : 'Rejected (illustrative).'),
+        reviewedBy: 'u-nadia',
+      })
     } else {
       dispatch({
         type: 'decision',
@@ -128,7 +137,7 @@ export function ApprovalsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-600/60 p-4">
             <CardHeader title={t('approvals.queue')} description={t('approvals.queueDesc')} icon={Inbox} />
             <div className="flex items-center gap-1 rounded-lg border border-ink-600/70 bg-ink-850/60 p-0.5">
-              {(['all', 'document', 'decision', 'paymentRequest', 'verification'] as KindFilter[]).map((kind) => (
+              {(['all', 'document', 'decision', 'paymentRequest', 'verification', 'modification'] as KindFilter[]).map((kind) => (
                 <button
                   key={kind}
                   onClick={() => setFilter(kind)}
@@ -145,7 +154,9 @@ export function ApprovalsPage() {
                         ? t('approvals.decision')
                         : kind === 'paymentRequest'
                           ? t('v2.finance.requests')
-                          : t('v2.field.verify')}
+                          : kind === 'verification'
+                            ? t('v2.field.verify')
+                            : t('v3.modifications.title')}
                 </button>
               ))}
             </div>
@@ -173,7 +184,9 @@ export function ApprovalsPage() {
                           ? 'border-violet-400/25 bg-violet-400/10 text-violet-200'
                           : item.kind === 'paymentRequest'
                             ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200'
-                            : 'border-amber-400/25 bg-amber-400/10 text-amber-200',
+                            : item.kind === 'modification'
+                              ? 'border-rose-400/25 bg-rose-400/10 text-rose-200'
+                              : 'border-amber-400/25 bg-amber-400/10 text-amber-200',
                     )}>
                       {item.kind === 'document'
                         ? <FileText className="size-4" />
@@ -181,7 +194,9 @@ export function ApprovalsPage() {
                           ? <ShieldCheck className="size-4" />
                           : item.kind === 'paymentRequest'
                             ? <Wallet className="size-4" />
-                            : <HardHat className="size-4" />}
+                            : item.kind === 'modification'
+                              ? <Wrench className="size-4" />
+                              : <HardHat className="size-4" />}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">

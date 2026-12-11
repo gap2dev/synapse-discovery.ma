@@ -192,6 +192,21 @@ export function PortfolioPage() {
                   <span className="text-[10px] text-mist-500">{t('v2.field.recentReports')}: {state.fieldReports.filter((r) => r.projectId === project.id).length}</span>
                 </div>
 
+                {(() => {
+                  const objs = state.objectives.filter((o) => o.projectId === project.id)
+                  const mods = state.workModifications.filter((m) => m.projectId === project.id)
+                  const pendingMods = mods.filter((m) => m.status === 'requested' || m.status === 'under-review').length
+                  const overdueObj = objs.filter((o) => o.status !== 'completed' && o.targetDate < new Date().toISOString().slice(0, 10)).length
+                  if (objs.length === 0 && mods.length === 0) return null
+                  return (
+                    <div className="mt-2 flex flex-wrap gap-1.5 text-[9.5px]">
+                      <Badge tone="cyan">{objs.filter((o) => o.status === 'completed').length}/{objs.length} {t('v3.exec.objectives').toLowerCase()}</Badge>
+                      {overdueObj > 0 ? <Badge tone="rose">{overdueObj} {t('v3.objectives.overdue').toLowerCase()}</Badge> : null}
+                      <Badge tone={pendingMods > 0 ? 'amber' : 'neutral'}>{pendingMods} {t('v3.exec.modificationsPending').toLowerCase()}</Badge>
+                    </div>
+                  )
+                })()}
+
                 <p className="mt-2.5 line-clamp-2 text-[11.5px] leading-relaxed text-mist-400">{loc(project.summary)}</p>
 
                 <div className="mt-3">

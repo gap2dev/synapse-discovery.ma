@@ -59,6 +59,13 @@ export type AutomationStatus = 'active' | 'paused' | 'attention'
 export type AutomationRunStatus = 'completed' | 'failed' | 'awaiting-approval' | 'running'
 export type Origin = 'human' | 'system' | 'ai' | 'automation'
 
+/* ── V3: objectives and work modifications (illustrative, additive) ── */
+export type ObjectiveStatus = 'not-started' | 'in-progress' | 'completed' | 'delayed'
+export type ModificationStatus =
+  | 'requested' | 'under-review' | 'approved' | 'rejected'
+  | 'assigned' | 'in-progress' | 'completed' | 'verified'
+export type ModificationType = 'instruction-change' | 'additional-work'
+
 export interface Organization {
   id: string
   name: string
@@ -356,6 +363,7 @@ export interface Notification {
   id: string
   type: 'approval' | 'document' | 'overdue' | 'milestone' | 'ai' | 'automation'
     | 'fieldReport' | 'verification' | 'payment' | 'reminder' | 'escalation'
+    | 'objective' | 'modification'
   title: L
   projectId?: string
   at: string
@@ -378,6 +386,7 @@ export interface AuditEvent {
 export type AITask =
   | 'summary' | 'document' | 'extract' | 'risks' | 'actions' | 'report'
   | 'fieldReport' | 'issue' | 'duplicate' | 'department' | 'executive' | 'operationalReport'
+  | 'objective' | 'modificationImpact' | 'operational'
 
 export interface AIFinding {
   label: L
@@ -397,6 +406,7 @@ export interface AISuggestion {
 
 export interface AISource {
   type: 'document' | 'task' | 'risk' | 'decision' | 'milestone' | 'fieldReport' | 'observation' | 'issue'
+    | 'objective' | 'modification'
   id: string
   label: L
 }
@@ -427,7 +437,7 @@ export interface AIHistoryEntry {
 
 export interface ApprovalItem {
   id: string
-  kind: 'document' | 'decision' | 'paymentRequest' | 'verification'
+  kind: 'document' | 'decision' | 'paymentRequest' | 'verification' | 'modification'
   refId: string
   projectId: string
   title: L
@@ -655,9 +665,68 @@ export interface Settings {
   notificationsPayments: boolean
   notificationsReminders: boolean
   notificationsEscalations: boolean
+  notificationsObjectives: boolean
+  notificationsModifications: boolean
   weekStart: 'monday' | 'sunday'
 }
 
+
+export interface Objective {
+  id: string
+  organizationId: string
+  projectId: string
+  title: L
+  description: L
+  departmentId: string
+  responsibleIds: string[]
+  startDate: string
+  targetDate: string
+  priority: 'low' | 'medium' | 'high'
+  criteria: L[]
+  progress: number
+  status: ObjectiveStatus
+  documentIds: string[]
+  verificationId?: string
+  createdAt: string
+}
+
+export interface ModificationHistoryEntry {
+  status: ModificationStatus
+  at: string
+  note?: string
+}
+
+export interface WorkModification {
+  id: string
+  organizationId: string
+  projectId: string
+  type: ModificationType
+  title: L
+  affectedParticipantId: string
+  location: L
+  originalInstruction: L
+  newInstruction: L
+  reason: L
+  requesterId: string
+  approvalAuthorityId?: string
+  priority: 'low' | 'medium' | 'high'
+  requestDate: string
+  deadline: string
+  supportingDocIds: string[]
+  status: ModificationStatus
+  reviewNote?: string
+  reviewedBy?: string
+  assignmentId?: string
+  completionNote?: string
+  history: ModificationHistoryEntry[]
+  impact?: {
+    estAdditionalCost?: number
+    estTimeImpactDays?: number
+    budgetImpact?: number
+    deadlineImpactDays?: number
+    approvalDecision?: string
+  }
+}
 export interface AppState {
   lang: Lang
   organizationId: string
@@ -699,6 +768,9 @@ export interface AppState {
   paymentRequests: PaymentRequest[]
   reminders: Reminder[]
   escalations: Escalation[]
+  // V3 additions
+  objectives: Objective[]
+  workModifications: WorkModification[]
   settings: Settings
 }
 

@@ -248,6 +248,16 @@ export function ExecutivePage() {
             </div>
             <div className="mt-0.5 text-[10px] text-violet-200">{t('v2.participants.effective')} →</div>
           </button>
+          <button onClick={() => navigate('/portfolio')} className="rounded-lg border border-ink-600/60 bg-ink-850/40 p-3 text-left transition-colors hover:border-cyan-400/40">
+            <div className="text-[9.5px] uppercase tracking-wider text-mist-500">{t('v3.exec.objectives')}</div>
+            <div className="mt-1 text-[20px] font-semibold text-mist-100">{state.objectives.filter((o) => o.organizationId === state.organizationId && o.status === 'completed').length}/{state.objectives.filter((o) => o.organizationId === state.organizationId).length}</div>
+            <div className="mt-0.5 text-[10px] text-cyan-200">{state.objectives.filter((o) => o.organizationId === state.organizationId && o.status !== 'completed' && o.targetDate < new Date().toISOString().slice(0,10)).length} {t('v3.exec.overdueObjectives').toLowerCase()}</div>
+          </button>
+          <button onClick={() => navigate('/approvals')} className="rounded-lg border border-ink-600/60 bg-ink-850/40 p-3 text-left transition-colors hover:border-rose-400/40">
+            <div className="text-[9.5px] uppercase tracking-wider text-mist-500">{t('v3.exec.modificationsPending')}</div>
+            <div className="mt-1 text-[20px] font-semibold text-mist-100">{state.workModifications.filter((m) => m.organizationId === state.organizationId && (m.status === 'requested' || m.status === 'under-review')).length}</div>
+            <div className="mt-0.5 text-[10px] text-rose-200">{t('v3.modifications.title')} →</div>
+          </button>
         </div>
       </Card>
 

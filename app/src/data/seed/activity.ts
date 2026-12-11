@@ -99,5 +99,7 @@ export const settings: Settings = {
   notificationsPayments: true,
   notificationsReminders: false,
   notificationsEscalations: false,
+  notificationsObjectives: true,
+  notificationsModifications: true,
   weekStart: 'monday',
 }

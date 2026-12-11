@@ -71,6 +71,15 @@ type Event =
   | { type: 'reminder-create'; input: { projectId?: string; targetType: string; targetId: string; recipientId: string; dueDate: string; note: string } }
   | { type: 'reminder-send'; id: string }
   | { type: 'escalation-record'; input: { projectId?: string; targetType: string; targetId: string; reason: string; recipientId: string; level: 1 | 2 | 3 } }
+  // V3: objectives + work modifications
+  | { type: 'objective-create'; input: { projectId: string; title: string; description: string; departmentId: string; responsibleIds: string[]; startDate: string; targetDate: string; priority: 'low' | 'medium' | 'high'; criteria: string[]; status: 'not-started' | 'in-progress' | 'completed' | 'delayed'; progress: number } }
+  | { type: 'objective-status'; id: string; status: 'not-started' | 'in-progress' | 'completed' | 'delayed' }
+  | { type: 'objective-progress'; id: string; progress: number }
+  | { type: 'modification-create'; input: { projectId: string; type: 'instruction-change' | 'additional-work'; title: string; affectedParticipantId: string; location: string; originalInstruction: string; newInstruction: string; reason: string; priority: 'low' | 'medium' | 'high'; requestDate: string; deadline: string; supportingDocIds?: string[]; impact?: { estAdditionalCost?: number; estTimeImpactDays?: number; budgetImpact?: number; deadlineImpactDays?: number; approvalDecision?: string } } }
+  | { type: 'modification-status'; id: string; status: 'requested' | 'under-review' | 'approved' | 'rejected' | 'assigned' | 'in-progress' | 'completed' | 'verified'; note?: string; reviewedBy?: string }
+  | { type: 'modification-assign'; id: string; taskId?: string }
+  | { type: 'modification-complete'; id: string; note?: string }
+  | { type: 'modification-verify'; id: string; note?: string }
   | { type: 'audit'; event: Omit<AuditEvent, 'id'> }
   | { type: 'reset' }
 
@@ -96,13 +105,15 @@ function notified(
   state: AppState,
   n: Omit<AppState['notifications'][number], 'id' | 'at' | 'read'>,
 ): AppState['notifications'] {
-  // V2 notification preferences gate the new V2 notification types only.
+  // V2/V3 notification preferences gate the new notification types only.
   const preferenceKey =
     n.type === 'fieldReport' ? 'notificationsFieldReports' :
     n.type === 'verification' ? 'notificationsVerifications' :
     n.type === 'payment' ? 'notificationsPayments' :
     n.type === 'reminder' ? 'notificationsReminders' :
     n.type === 'escalation' ? 'notificationsEscalations' :
+    n.type === 'objective' ? 'notificationsObjectives' :
+    n.type === 'modification' ? 'notificationsModifications' :
     null
   if (preferenceKey && !state.settings[preferenceKey as keyof typeof state.settings]) return state.notifications
   return [{ ...n, id: uid('nv'), at: new Date().toISOString(), read: false }, ...state.notifications]
@@ -867,6 +878,211 @@ function reducer(state: AppState, event: Event): AppState {
       }
     }
 
+    /* ── V3: objectives ── */
+    case 'objective-create': {
+      const { input } = event
+      const objective: AppState['objectives'][number] = {
+        id: uid('obj'), organizationId: state.organizationId, projectId: input.projectId,
+        title: l(input.title, input.title), description: l(input.description, input.description),
+        departmentId: input.departmentId, responsibleIds: input.responsibleIds,
+        startDate: input.startDate, targetDate: input.targetDate, priority: input.priority,
+        criteria: input.criteria.map((c) => l(c, c)), progress: input.progress, status: input.status,
+        documentIds: [], createdAt: new Date().toISOString(),
+      }
+      return {
+        ...state,
+        objectives: [objective, ...state.objectives],
+        notifications: notified(state, {
+          type: 'objective', title: l('New objective created', 'Nouvel objectif créé'),
+          projectId: input.projectId, href: `/projects/${input.projectId}?tab=objectives`,
+        }),
+        audit: auditEvent(state, {
+          organizationId: state.organizationId, actorId: activeActor(state),
+          action: 'objective.created', targetType: 'objective', targetId: objective.id,
+          targetLabel: objective.title, at: new Date().toISOString(), origin: 'human',
+        }),
+      }
+    }
+
+    case 'objective-status': {
+      const objective = state.objectives.find((o) => o.id === event.id)
+      if (!objective) return state
+      const progress = event.status === 'completed' ? 100 : event.status === 'not-started' ? 0 : objective.progress
+      return {
+        ...state,
+        objectives: state.objectives.map((o) => o.id === event.id ? { ...o, status: event.status, progress } : o),
+        notifications: notified(state, {
+          type: 'objective',
+          title: l(`Objective status: ${event.status}`, `Statut objectif : ${event.status}`),
+          projectId: objective.projectId, href: `/projects/${objective.projectId}?tab=objectives`,
+        }),
+        audit: auditEvent(state, {
+          organizationId: state.organizationId, actorId: activeActor(state),
+          action: `objective.status.${event.status}`, targetType: 'objective', targetId: objective.id,
+          targetLabel: objective.title, at: new Date().toISOString(), origin: 'human',
+        }),
+      }
+    }
+
+    case 'objective-progress': {
+      const objective = state.objectives.find((o) => o.id === event.id)
+      if (!objective) return state
+      const progress = Math.max(0, Math.min(100, event.progress))
+      const status = progress >= 100 ? 'completed' : objective.status === 'not-started' ? 'in-progress' : objective.status
+      return {
+        ...state,
+        objectives: state.objectives.map((o) => o.id === event.id ? { ...o, progress, status } : o),
+        audit: auditEvent(state, {
+          organizationId: state.organizationId, actorId: activeActor(state),
+          action: 'objective.progress.updated', targetType: 'objective', targetId: objective.id,
+          targetLabel: objective.title, at: new Date().toISOString(), origin: 'human',
+        }),
+      }
+    }
+
+    /* ── V3: work modifications ── */
+    case 'modification-create': {
+      const { input } = event
+      const now = new Date().toISOString()
+      const mod: AppState['workModifications'][number] = {
+        id: uid('mod'), organizationId: state.organizationId, projectId: input.projectId,
+        type: input.type, title: l(input.title, input.title),
+        affectedParticipantId: input.affectedParticipantId,
+        location: l(input.location, input.location),
+        originalInstruction: l(input.originalInstruction, input.originalInstruction),
+        newInstruction: l(input.newInstruction, input.newInstruction),
+        reason: l(input.reason, input.reason),
+        requesterId: state.participantId, priority: input.priority,
+        requestDate: input.requestDate, deadline: input.deadline,
+        supportingDocIds: input.supportingDocIds ?? [],
+        status: 'requested',
+        history: [{ status: 'requested', at: now, note: 'Requested (illustrative).' }],
+        impact: input.impact,
+      }
+      return {
+        ...state,
+        workModifications: [mod, ...state.workModifications],
+        notifications: notified(state, {
+          type: 'modification', title: l('Work modification requested', 'Modification de travaux demandée'),
+          projectId: input.projectId, href: `/projects/${input.projectId}?tab=modifications`,
+        }),
+        audit: auditEvent(state, {
+          organizationId: state.organizationId, actorId: activeActor(state),
+          action: 'modification.requested', targetType: 'modification', targetId: mod.id,
+          targetLabel: mod.title, at: now, origin: 'human',
+        }),
+      }
+    }
+
+    case 'modification-status': {
+      const mod = state.workModifications.find((m) => m.id === event.id)
+      if (!mod) return state
+      const now = new Date().toISOString()
+      const nextHistory = [...mod.history, { status: event.status, at: now, note: event.note || undefined }]
+      return {
+        ...state,
+        workModifications: state.workModifications.map((m) =>
+          m.id === event.id
+            ? { ...m, status: event.status, history: nextHistory, reviewNote: event.note ?? m.reviewNote, reviewedBy: event.reviewedBy ?? m.reviewedBy }
+            : m,
+        ),
+        notifications: notified(state, {
+          type: 'modification',
+          title: l(`Modification ${event.status}`, `Modification ${event.status}`),
+          projectId: mod.projectId, href: `/projects/${mod.projectId}?tab=modifications`,
+        }),
+        audit: auditEvent(state, {
+          organizationId: state.organizationId, actorId: activeActor(state),
+          action: `modification.status.${event.status}`, targetType: 'modification', targetId: mod.id,
+          targetLabel: mod.title, at: now, origin: 'human',
+        }),
+      }
+    }
+
+    case 'modification-assign': {
+      const mod = state.workModifications.find((m) => m.id === event.id)
+      if (!mod) return state
+      const now = new Date().toISOString()
+      // Auto-create a follow-up task for the affected participant (illustrative, traceable).
+      const task: AppState['tasks'][number] = {
+        id: event.taskId ?? uid('t'),
+        projectId: mod.projectId,
+        milestoneId: state.milestones.find((ms) => ms.projectId === mod.projectId)?.id ?? state.milestones[0].id,
+        title: l(`Apply approved modification: ${mod.title.en}`, `Appliquer la modification approuvée : ${mod.title.fr}`),
+        ownerId: state.participants.find((p) => p.id === mod.affectedParticipantId)?.userId ?? 'u-youssef',
+        dueDate: mod.deadline,
+        priority: mod.priority === 'high' ? 'high' : 'medium',
+        status: 'todo',
+        progress: 0,
+        category: l('Modification', 'Modification'),
+      }
+      return {
+        ...state,
+        tasks: [task, ...state.tasks],
+        workModifications: state.workModifications.map((m) =>
+          m.id === event.id
+            ? { ...m, status: 'assigned', assignmentId: task.id, history: [...m.history, { status: 'assigned' as const, at: now, note: `Assigned as task ${task.id} (illustrative).` }] }
+            : m,
+        ),
+        notifications: notified(state, {
+          type: 'modification', title: l('Approved modification assigned', 'Modification approuvée assignée'),
+          projectId: mod.projectId, href: `/projects/${mod.projectId}?tab=modifications`,
+        }),
+        audit: auditEvent(state, {
+          organizationId: state.organizationId, actorId: activeActor(state),
+          action: 'modification.assigned', targetType: 'modification', targetId: mod.id,
+          targetLabel: mod.title, at: now, origin: 'human',
+        }),
+      }
+    }
+
+    case 'modification-complete': {
+      const mod = state.workModifications.find((m) => m.id === event.id)
+      if (!mod) return state
+      const now = new Date().toISOString()
+      return {
+        ...state,
+        workModifications: state.workModifications.map((m) =>
+          m.id === event.id
+            ? { ...m, status: 'completed', completionNote: event.note, history: [...m.history, { status: 'completed' as const, at: now, note: event.note || undefined }] }
+            : m,
+        ),
+        tasks: mod.assignmentId ? state.tasks.map((t) => t.id === mod.assignmentId ? { ...t, status: 'done', progress: 100 } : t) : state.tasks,
+        notifications: notified(state, {
+          type: 'modification', title: l('Modification marked completed', 'Modification marquée terminée'),
+          projectId: mod.projectId, href: `/projects/${mod.projectId}?tab=modifications`,
+        }),
+        audit: auditEvent(state, {
+          organizationId: state.organizationId, actorId: activeActor(state),
+          action: 'modification.completed', targetType: 'modification', targetId: mod.id,
+          targetLabel: mod.title, at: now, origin: 'human',
+        }),
+      }
+    }
+
+    case 'modification-verify': {
+      const mod = state.workModifications.find((m) => m.id === event.id)
+      if (!mod) return state
+      const now = new Date().toISOString()
+      return {
+        ...state,
+        workModifications: state.workModifications.map((m) =>
+          m.id === event.id
+            ? { ...m, status: 'verified', history: [...m.history, { status: 'verified' as const, at: now, note: event.note || undefined }] }
+            : m,
+        ),
+        notifications: notified(state, {
+          type: 'modification', title: l('Modification verified', 'Modification vérifiée'),
+          projectId: mod.projectId, href: `/projects/${mod.projectId}?tab=modifications`,
+        }),
+        audit: auditEvent(state, {
+          organizationId: state.organizationId, actorId: activeActor(state),
+          action: 'modification.verified', targetType: 'modification', targetId: mod.id,
+          targetLabel: mod.title, at: now, origin: 'human',
+        }),
+      }
+    }
+
     case 'audit':
       return { ...state, audit: auditEvent(state, event.event) }
 
@@ -921,6 +1137,8 @@ function loadPersisted(): Persisted {
       paymentRequests: mergeSeedEntities(seedState.paymentRequests, parsed.state.paymentRequests),
       reminders: mergeSeedEntities(seedState.reminders, parsed.state.reminders),
       escalations: mergeSeedEntities(seedState.escalations, parsed.state.escalations),
+      objectives: mergeSeedEntities(seedState.objectives, (parsed.state as any).objectives),
+      workModifications: mergeSeedEntities(seedState.workModifications, (parsed.state as any).workModifications),
     }
     return { state, role: parsed.role ?? 'owner' }
   } catch {
@@ -1199,3 +1417,37 @@ export function pendingVerifications(state: AppState): ApprovalItem[] {
       context: o.detail, step: l('Field verification', 'Vérification terrain'),
     }))
 }
+
+/* ── V3 selectors ── */
+export function projectObjectives(state: AppState, projectId?: string) {
+  return state.objectives.filter((o) => o.organizationId === state.organizationId && (!projectId || o.projectId === projectId))
+}
+
+export function projectModifications(state: AppState, projectId?: string) {
+  return state.workModifications.filter((m) => m.organizationId === state.organizationId && (!projectId || m.projectId === projectId))
+}
+
+export function pendingModificationApprovals(state: AppState): ApprovalItem[] {
+  return state.workModifications
+    .filter((m) => m.organizationId === state.organizationId && (m.status === 'requested' || m.status === 'under-review'))
+    .map((m) => ({
+      id: `ap-mod-${m.id}`, kind: 'modification' as const, refId: m.id, projectId: m.projectId,
+      title: m.title, requestedBy: m.requesterId, dueDate: m.deadline,
+      context: m.reason,
+      step: l('Modification review', 'Revue de modification'),
+    }))
+}
+
+export function objectiveStats(state: AppState, projectId?: string) {
+  const list = projectObjectives(state, projectId)
+  return {
+    total: list.length,
+    notStarted: list.filter((o) => o.status === 'not-started').length,
+    inProgress: list.filter((o) => o.status === 'in-progress').length,
+    completed: list.filter((o) => o.status === 'completed').length,
+    delayed: list.filter((o) => o.status === 'delayed').length,
+    avgProgress: list.length ? Math.round(list.reduce((s, o) => s + o.progress, 0) / list.length) : 0,
+    overdue: list.filter((o) => o.status !== 'completed' && o.targetDate < new Date().toISOString().slice(0, 10)).length,
+  }
+}
+

@@ -61,10 +61,12 @@ import { WorkflowBoard } from '@/features/WorkflowBoard'
 import { ReportStudio } from '@/features/ReportStudio'
 import { LifecycleBoard, PhaseTrack } from '@/features/LifecycleBoard'
 import { RelationshipChain } from '@/features/RelationshipChain'
+import { ObjectivesPanel } from '@/features/ObjectivesPanel'
+import { ModificationsPanel } from '@/features/ModificationsPanel'
 import { cn } from '@/lib/utils'
 import type { DocCategory, Origin } from '@/data/types'
 
-const tabIds = ['overview', 'lifecycle', 'planning', 'documents', 'stakeholders', 'financials', 'registers', 'workflows', 'activity', 'reports'] as const
+const tabIds = ['overview', 'lifecycle', 'planning', 'objectives', 'modifications', 'documents', 'stakeholders', 'financials', 'registers', 'workflows', 'activity', 'reports'] as const
 type TabId = (typeof tabIds)[number]
 
 export function ProjectPage() {
@@ -398,6 +400,10 @@ export function ProjectPage() {
       {activeTab === 'lifecycle' ? <LifecycleBoard projectId={project.id} /> : null}
 
       {activeTab === 'planning' ? <PlanningBoard projectId={project.id} /> : null}
+
+      {activeTab === 'objectives' ? <ObjectivesPanel projectId={project.id} /> : null}
+
+      {activeTab === 'modifications' ? <ModificationsPanel projectId={project.id} /> : null}
 
       {activeTab === 'documents' ? (
         <DocumentLibrary projectId={project.id} autoUpload={params.get('upload') === '1'} onUploadOpened={clearUpload} />
